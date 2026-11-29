@@ -22,7 +22,7 @@ uvicorn app.api.main:app --port 8000
 # second terminal
 streamlit run frontend/app.py
 ```
-Generate the three sample PDFs first: `python sample_docs/make_sample_pdfs.py` (the txt samples are included). Then try the neutral files in `sample_docs/` (upload them in the UI). Or index from the
+The `sample_docs/` folder is complete in a clean clone: 4 txt files and 3 small plain-text-structure PDFs (no generation step needed). `python sample_docs/make_sample_pdfs.py` only regenerates the PDFs. Try the neutral files in `sample_docs/` (upload them in the UI). Or index from the
 command line: `python -m app.retrieval.index_documents sample_docs` (about 45 s on a free Voyage key).
 
 ## API

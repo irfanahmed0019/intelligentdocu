@@ -5,7 +5,7 @@ Ask questions about your own PDF and TXT documents and get answers with citation
 baseline). Answers come from Google Gemini and are restricted to the retrieved text.
 
 ## Features
-- Upload PDF/TXT (max 20 MB each, duplicate file names rejected with HTTP 409)
+- Upload PDF/TXT (max 20 MB each, duplicate file names or identical content rejected with HTTP 409)
 - Page-aware chunking (500 words, 100 overlap)
 - Dense retrieval (Voyage `voyage-4-lite`, FAISS) and a BM25 baseline
 - Conversation memory per `session_id` with follow-up question rewriting

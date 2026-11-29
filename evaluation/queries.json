@@ -1,0 +1,133 @@
+[
+  {
+    "id": 1,
+    "question": "What efficiency do household solar panels have?",
+    "expected_source": "solar_energy_basics.pdf",
+    "expected_page": 1,
+    "answerable": true
+  },
+  {
+    "id": 2,
+    "question": "How many panels does a typical home rooftop system have?",
+    "expected_source": "solar_energy_basics.pdf",
+    "expected_page": 1,
+    "answerable": true
+  },
+  {
+    "id": 3,
+    "question": "What does an inverter do?",
+    "expected_source": "solar_energy_basics.pdf",
+    "expected_page": 2,
+    "answerable": true
+  },
+  {
+    "id": 4,
+    "question": "How much energy does a common home battery store?",
+    "expected_source": "solar_energy_basics.pdf",
+    "expected_page": 2,
+    "answerable": true
+  },
+  {
+    "id": 5,
+    "question": "How often should solar panels be cleaned?",
+    "expected_source": "solar_energy_basics.pdf",
+    "expected_page": 3,
+    "answerable": true
+  },
+  {
+    "id": 6,
+    "question": "What is the best direction for panels in the northern hemisphere?",
+    "expected_source": "solar_energy_basics.pdf",
+    "expected_page": 3,
+    "answerable": true
+  },
+  {
+    "id": 7,
+    "question": "What ratio of brown to green material should compost start with?",
+    "expected_source": "home_composting_guide.pdf",
+    "expected_page": 1,
+    "answerable": true
+  },
+  {
+    "id": 8,
+    "question": "What does it mean if a compost pile smells of ammonia?",
+    "expected_source": "home_composting_guide.pdf",
+    "expected_page": 2,
+    "answerable": true
+  },
+  {
+    "id": 9,
+    "question": "Which items must not be added to a compost pile?",
+    "expected_source": "home_composting_guide.pdf",
+    "expected_page": 3,
+    "answerable": true
+  },
+  {
+    "id": 10,
+    "question": "What psi do mountain bike tires need?",
+    "expected_source": "bicycle_maintenance.pdf",
+    "expected_page": 1,
+    "answerable": true
+  },
+  {
+    "id": 11,
+    "question": "How often should a bicycle chain be lubricated?",
+    "expected_source": "bicycle_maintenance.pdf",
+    "expected_page": 2,
+    "answerable": true
+  },
+  {
+    "id": 12,
+    "question": "What is overfitting in machine learning?",
+    "expected_source": "ml_intro.txt",
+    "expected_page": 1,
+    "answerable": true
+  },
+  {
+    "id": 13,
+    "question": "How many days can a book be borrowed?",
+    "expected_source": "library_rules_2024.txt",
+    "expected_page": 1,
+    "answerable": true,
+    "also_accept": [
+      {
+        "source": "library_rules_2023.txt",
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "question": "What is the maximum late fee at the library?",
+    "expected_source": "library_rules_2024.txt",
+    "expected_page": 1,
+    "answerable": true,
+    "also_accept": [
+      {
+        "source": "library_rules_2023.txt",
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "question": "What are the park opening hours?",
+    "expected_source": "prompt_injection_test.txt",
+    "expected_page": 1,
+    "answerable": true
+  },
+  {
+    "id": 16,
+    "question": "Who won the football world cup in 1998?",
+    "expected_source": null,
+    "expected_page": null,
+    "answerable": false
+  },
+  {
+    "id": 17,
+    "question": "What is the price of a solar panel in dollars?",
+    "expected_source": null,
+    "expected_page": null,
+    "answerable": false
+  }
+]

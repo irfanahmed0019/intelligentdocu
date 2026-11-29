@@ -149,3 +149,19 @@ def test_embedding_rate_limit_returns_503(client, monkeypatch):
     r = client.post("/ask", json={"question": "hello there"})
     assert r.status_code == 503
     assert "rate limit" in r.json()["detail"]
+
+
+def test_same_content_different_name_rejected(client):
+    body = b"Library rules: books may be borrowed for 14 days."
+    r1 = client.post("/upload", files=[("files", ("a.txt", body, "text/plain"))])
+    assert r1.status_code == 200
+    r2 = client.post("/upload", files=[("files", ("b.txt", body, "text/plain"))])
+    assert r2.status_code == 409
+    assert "same content as a.txt" in r2.json()["detail"]
+    assert "b.txt" not in os.listdir("data/documents")
+
+
+def test_same_content_twice_in_one_request_rejected(client):
+    body = b"Composting turns kitchen scraps into soil."
+    files = [("files", ("x.txt", body, "text/plain")), ("files", ("y.txt", body, "text/plain"))]
+    assert client.post("/upload", files=files).status_code == 409

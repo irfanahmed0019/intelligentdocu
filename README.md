@@ -22,7 +22,7 @@ uvicorn app.api.main:app --port 8000
 # second terminal
 streamlit run frontend/app.py
 ```
-Try it with the neutral files in `sample_docs/` (upload them in the UI). Or index from the
+Generate the three sample PDFs first: `python sample_docs/make_sample_pdfs.py` (the txt samples are included). Then try the neutral files in `sample_docs/` (upload them in the UI). Or index from the
 command line: `python -m app.retrieval.index_documents sample_docs` (about 45 s on a free Voyage key).
 
 ## API
@@ -50,6 +50,10 @@ Live provider tests live in `tests/live/` and skip without keys.
 - docs/TECHNICAL_DECISIONS.md - chunking, embeddings, failure causes, hallucination control
 - docs/EVALUATION_REPORT.md - measured results and honest limits
 - docs/TROUBLESHOOTING.md
+
+## Notes
+- `data/documents/` and `data/index/` are created on first use (empty folders are not stored in the repo).
+- Demo video: not included; see docs/EVALUATION_REPORT.md for what was tested live.
 
 ## Privacy
 No documents, indexes or keys are shipped. Your uploads stay in `data/` (git-ignored).

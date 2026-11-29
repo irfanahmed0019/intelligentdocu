@@ -1,0 +1,11 @@
+fastapi==0.162.5
+uvicorn==0.54.0
+python-multipart==0.0.32
+pydantic==2.14.4
+rank-bm25==0.2.2
+faiss-cpu==1.16.0
+numpy==2.2.6
+voyageai==0.6.0
+google-genai==2.33.0
+python-dotenv==1.2.4
+pymupdf==1.28.2

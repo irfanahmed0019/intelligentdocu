@@ -32,7 +32,7 @@ Files: `evaluation/retrieval_results.json`, `evaluation/bm25_results.json`
 Small sample; not a statistically meaningful accuracy figure.
 
 ## 3. Error handling
-OFFLINE tests: 48 pass, 2 live tests skipped without keys. Gemini 503/429 -> retry then HTTP 503;
+OFFLINE tests: 50 pass, 2 live tests skipped without keys. Gemini 503/429 -> retry then HTTP 503;
 Voyage rate limit -> HTTP 503; rewrite failure -> fallback. A real Voyage rate limit occurred
 during the live run and originally surfaced as a generic 502; this was fixed and tested.
 

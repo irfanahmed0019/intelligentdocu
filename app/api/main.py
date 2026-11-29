@@ -9,6 +9,7 @@ import uuid
 
 from collections import defaultdict
 from contextlib import asynccontextmanager
+import hashlib
 from pathlib import Path
 from threading import RLock
 
@@ -335,6 +336,15 @@ def upload_documents(
 
             request_names = set()
 
+            # Content fingerprints of files already on disk, so the same
+            # document uploaded under a different name is caught.
+            content_hashes = {}
+            for existing in DOCUMENT_DIR.iterdir():
+                if existing.is_file() and existing.name != ".gitkeep":
+                    content_hashes[
+                        hashlib.sha256(existing.read_bytes()).hexdigest()
+                    ] = existing.name
+
             # --------------------------------------
             # 1. VALIDATE AND SAVE FILES
             # --------------------------------------
@@ -392,6 +402,7 @@ def upload_documents(
 
                 total_size = 0
                 first_bytes = b""
+                digest = hashlib.sha256()
 
                 # Register before writing so partial files
                 # can be removed if processing fails.
@@ -419,6 +430,7 @@ def upload_documents(
                                 :5 - len(first_bytes)
                             ]
 
+                        digest.update(data)
                         output.write(data)
 
                 if total_size == 0:
@@ -450,6 +462,19 @@ def upload_documents(
                             status_code=400,
                             detail=f"{filename} is not valid UTF-8",
                         ) from exc
+
+                fingerprint = digest.hexdigest()
+
+                if fingerprint in content_hashes:
+                    raise HTTPException(
+                        status_code=409,
+                        detail=(
+                            f"{filename} has the same content as "
+                            f"{content_hashes[fingerprint]}"
+                        ),
+                    )
+
+                content_hashes[fingerprint] = filename
 
                 logger.info(
                     "Processing document: %s",

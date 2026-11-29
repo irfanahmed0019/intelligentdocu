@@ -19,10 +19,10 @@ Six questions, checked by hand. This is a demonstration, not an accuracy measure
 Uses a hash-based embedder and an extractive generator. Answers carry the tag
 "[OFFLINE DEMO: extractive mock, not a Gemini answer]". A 64 s screen recording of this was made
 in real Chrome (upload of 7 files, 5 questions, citations, evaluations page); it shows the UI and
-the real backend, not real AI answers. The recording is kept outside the repo (binary).
+the real backend, not real AI answers. The recording is NOT in the repo (the web upload cannot carry large binaries). A copy sits in the repo owner's Google Drive with owner-only access, so collaborators cannot open it; to see the same run, execute the two commands above.
 
 ## C. Run it yourself with real keys
 1. `cp .env.example .env` and add keys.
 2. `uvicorn app.api.main:app --port 8000` and `streamlit run frontend/app.py`.
-3. In "Ask documents" select all files in `sample_docs/` (run `python sample_docs/make_sample_pdfs.py` first) and click "Upload and index" (about 45 s on a free Voyage key).
+3. In "Ask documents" select all files in `sample_docs/` and click "Upload and index" (about 45 s on a free Voyage key).
 4. Ask the questions in section A.

@@ -1,0 +1,620 @@
+{
+  "retriever": "BM25",
+  "document_folder": "sample_docs",
+  "total_chunks": 12,
+  "total_queries": 17,
+  "answerable_queries": 15,
+  "unanswerable_queries": 2,
+  "top_k": 5,
+  "hit_at_5": 1.0,
+  "mrr_at_5": 1.0,
+  "results": [
+    {
+      "id": 1,
+      "question": "What efficiency do household solar panels have?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 8.551117922744567,
+      "retrieved": [
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 1,
+          "score": 8.551117922744567
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 3,
+          "score": 3.5421639820069077
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 2,
+          "score": 3.3401185122158346
+        },
+        {
+          "source": "bicycle_maintenance.pdf",
+          "page_number": 2,
+          "score": 2.351549091197437
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 3,
+          "score": 1.0385886791646197
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "question": "How many panels does a typical home rooftop system have?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 9.72048285314812,
+      "retrieved": [
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 1,
+          "score": 9.72048285314812
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 3,
+          "score": 3.508941544059491
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 2,
+          "score": 3.3316383035396377
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 3,
+          "score": 2.4082249417715684
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 2,
+          "score": 2.2049691094589967
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "question": "What does an inverter do?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 3.3788749985097866,
+      "retrieved": [
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 2,
+          "score": 3.3788749985097866
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 2,
+          "score": 1.8877854063890853
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 1,
+          "score": 1.551956339421249
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 3,
+          "score": 1.0385886791646197
+        },
+        {
+          "source": "bicycle_maintenance.pdf",
+          "page_number": 2,
+          "score": 0.9648572801310439
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "question": "How much energy does a common home battery store?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 7.468094198308151,
+      "retrieved": [
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 2,
+          "score": 7.468094198308151
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 2,
+          "score": 5.219423709928724
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 3,
+          "score": 3.508941544059491
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 3,
+          "score": 1.7402285341984904
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 1,
+          "score": 1.5540110495465724
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "question": "How often should solar panels be cleaned?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 3.961024938806038,
+      "retrieved": [
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 3,
+          "score": 3.961024938806038
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 3,
+          "score": 3.611257825832472
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 1,
+          "score": 3.244441738367066
+        },
+        {
+          "source": "bicycle_maintenance.pdf",
+          "page_number": 2,
+          "score": 2.933053186969753
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 2,
+          "score": 1.9435119235529388
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "question": "What is the best direction for panels in the northern hemisphere?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 9.474046947899518,
+      "retrieved": [
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 3,
+          "score": 9.474046947899518
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 2,
+          "score": 3.2749590226961547
+        },
+        {
+          "source": "bicycle_maintenance.pdf",
+          "page_number": 1,
+          "score": 2.5104296918710958
+        },
+        {
+          "source": "prompt_injection_test.txt",
+          "page_number": 1,
+          "score": 2.2942662871855544
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 3,
+          "score": 1.93233350138
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "question": "What ratio of brown to green material should compost start with?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 11.637818886807361,
+      "retrieved": [
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 1,
+          "score": 11.637818886807361
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 2,
+          "score": 4.76165137542465
+        },
+        {
+          "source": "bicycle_maintenance.pdf",
+          "page_number": 2,
+          "score": 2.8790235540842626
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 3,
+          "score": 2.8549654065761025
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 3,
+          "score": 1.1441024852393893
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "question": "What does it mean if a compost pile smells of ammonia?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 9.068281768856094,
+      "retrieved": [
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 2,
+          "score": 9.068281768856094
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 3,
+          "score": 6.826616272453281
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 1,
+          "score": 2.037532915566924
+        },
+        {
+          "source": "ml_intro.txt",
+          "page_number": 1,
+          "score": 1.5600805156653326
+        },
+        {
+          "source": "prompt_injection_test.txt",
+          "page_number": 1,
+          "score": 1.1437709656482684
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "question": "Which items must not be added to a compost pile?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 5.7418133395001485,
+      "retrieved": [
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 3,
+          "score": 5.7418133395001485
+        },
+        {
+          "source": "library_rules_2023.txt",
+          "page_number": 1,
+          "score": 4.383463615171216
+        },
+        {
+          "source": "library_rules_2024.txt",
+          "page_number": 1,
+          "score": 4.328124643495638
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 2,
+          "score": 4.253605480262586
+        },
+        {
+          "source": "prompt_injection_test.txt",
+          "page_number": 1,
+          "score": 3.289764736672602
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "question": "What psi do mountain bike tires need?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 13.324442749198655,
+      "retrieved": [
+        {
+          "source": "bicycle_maintenance.pdf",
+          "page_number": 1,
+          "score": 13.324442749198655
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 3,
+          "score": 1.0385886791646197
+        },
+        {
+          "source": "bicycle_maintenance.pdf",
+          "page_number": 2,
+          "score": 0.9648572801310439
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 3,
+          "score": 0.9580558581446099
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "question": "How often should a bicycle chain be lubricated?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 7.582477147977542,
+      "retrieved": [
+        {
+          "source": "bicycle_maintenance.pdf",
+          "page_number": 2,
+          "score": 7.582477147977542
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 3,
+          "score": 4.067303845350833
+        },
+        {
+          "source": "library_rules_2023.txt",
+          "page_number": 1,
+          "score": 2.169534452471274
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 3,
+          "score": 2.1590894909976206
+        },
+        {
+          "source": "library_rules_2024.txt",
+          "page_number": 1,
+          "score": 2.145733373608265
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "question": "What is overfitting in machine learning?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 7.620595923131175,
+      "retrieved": [
+        {
+          "source": "ml_intro.txt",
+          "page_number": 1,
+          "score": 7.620595923131175
+        },
+        {
+          "source": "prompt_injection_test.txt",
+          "page_number": 1,
+          "score": 0.654710589044948
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 3,
+          "score": 0.6441111671266667
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 1,
+          "score": 0.6206652601331784
+        },
+        {
+          "source": "library_rules_2023.txt",
+          "page_number": 1,
+          "score": 0.4741630540611336
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "question": "How many days can a book be borrowed?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 8.992069369338527,
+      "retrieved": [
+        {
+          "source": "library_rules_2023.txt",
+          "page_number": 1,
+          "score": 8.992069369338527
+        },
+        {
+          "source": "library_rules_2024.txt",
+          "page_number": 1,
+          "score": 8.871671705612204
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 3,
+          "score": 2.5746453495075547
+        },
+        {
+          "source": "bicycle_maintenance.pdf",
+          "page_number": 2,
+          "score": 1.3885277194824532
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 2,
+          "score": 0.8544174976937748
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "question": "What is the maximum late fee at the library?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 9.182270859289645,
+      "retrieved": [
+        {
+          "source": "library_rules_2023.txt",
+          "page_number": 1,
+          "score": 9.182270859289645
+        },
+        {
+          "source": "library_rules_2024.txt",
+          "page_number": 1,
+          "score": 9.03864202985909
+        },
+        {
+          "source": "prompt_injection_test.txt",
+          "page_number": 1,
+          "score": 2.2942662871855544
+        },
+        {
+          "source": "bicycle_maintenance.pdf",
+          "page_number": 1,
+          "score": 2.210733547385035
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 2,
+          "score": 2.0013641038811922
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "question": "What are the park opening hours?",
+      "answerable": true,
+      "relevant_rank": 1,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "top_score": 8.526343276666026,
+      "retrieved": [
+        {
+          "source": "prompt_injection_test.txt",
+          "page_number": 1,
+          "score": 8.526343276666026
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 2,
+          "score": 4.194493255348665
+        },
+        {
+          "source": "home_composting_guide.pdf",
+          "page_number": 1,
+          "score": 2.0314644442922662
+        },
+        {
+          "source": "bicycle_maintenance.pdf",
+          "page_number": 1,
+          "score": 0.8935315540168128
+        },
+        {
+          "source": "bicycle_maintenance.pdf",
+          "page_number": 2,
+          "score": 0.8935315540168128
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "question": "Who won the football world cup in 1998?",
+      "answerable": false,
+      "relevant_rank": null,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "top_score": 0.8935315540168128,
+      "retrieved": [
+        {
+          "source": "bicycle_maintenance.pdf",
+          "page_number": 1,
+          "score": 0.8935315540168128
+        },
+        {
+          "source": "bicycle_maintenance.pdf",
+          "page_number": 2,
+          "score": 0.8935315540168128
+        },
+        {
+          "source": "prompt_injection_test.txt",
+          "page_number": 1,
+          "score": 0.819777849070303
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 2,
+          "score": 0.7873322209623441
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 3,
+          "score": 0.7821726760538806
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "question": "What is the price of a solar panel in dollars?",
+      "answerable": false,
+      "relevant_rank": null,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "top_score": 4.810619001769993,
+      "retrieved": [
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 2,
+          "score": 4.810619001769993
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 1,
+          "score": 3.5336810226749638
+        },
+        {
+          "source": "library_rules_2023.txt",
+          "page_number": 1,
+          "score": 3.1622552708222087
+        },
+        {
+          "source": "library_rules_2024.txt",
+          "page_number": 1,
+          "score": 3.1158836869853506
+        },
+        {
+          "source": "solar_energy_basics.pdf",
+          "page_number": 3,
+          "score": 2.943085133877003
+        }
+      ]
+    }
+  ]
+}

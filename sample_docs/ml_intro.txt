@@ -1,0 +1,3 @@
+Machine learning is a branch of artificial intelligence. It allows computers to learn patterns from data.
+Supervised learning uses labelled examples, such as emails marked spam or not spam. Unsupervised learning looks for structure in data without labels, such as grouping customers with similar habits.
+A model is evaluated on data it has not seen during training. Overfitting happens when a model memorises the training data and performs poorly on new data.

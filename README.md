@@ -17,7 +17,7 @@ baseline). Answers come from Google Gemini and are restricted to the retrieved t
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -r frontend/requirements.txt
-cp .env.example .env        # add your own keys
+cp .env.example .env        # add your own keys (.env.example is a hidden dotfile: use `ls -a`; it holds two placeholder lines)
 uvicorn app.api.main:app --port 8000
 # second terminal
 streamlit run frontend/app.py

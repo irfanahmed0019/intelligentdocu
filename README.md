@@ -50,6 +50,8 @@ Live provider tests live in `tests/live/` and skip without keys.
 - docs/TECHNICAL_DECISIONS.md - chunking, embeddings, failure causes, hallucination control
 - docs/EVALUATION_REPORT.md - measured results and honest limits
 - docs/TROUBLESHOOTING.md
+- docs/REQUIREMENTS_MAPPING.md - the 8 deliverables mapped to artifacts and verification status
+- docs/DEMO.md - demonstration: live transcript, offline demo, how to run
 
 ## Notes
 - `data/documents/` and `data/index/` are created on first use (empty folders are not stored in the repo).

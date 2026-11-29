@@ -2,17 +2,17 @@
 
 ```mermaid
 flowchart LR
-  U[Streamlit UI] -->|upload| API[FastAPI]
-  U -->|ask| API
+  U[Streamlit UI] -->|"upload"| API[FastAPI]
+  U -->|"ask"| API
   API --> L[Loader: PDF/TXT]
   L --> C[Chunker 500w / 100 overlap]
   C --> E[Voyage embeddings]
   E --> F[(FAISS index + chunk metadata)]
-  API -->|question + session| R[Query rewriter - Gemini]
+  API -->|"question + session"| R[Query rewriter - Gemini]
   R --> Q[Embed query]
   Q --> F
-  F -->|top-k chunks| G[Gemini generator, grounded prompt]
-  G -->|answer + [S#] citations| API
+  F -->|"top-k chunks"| G[Gemini generator, grounded prompt]
+  G -->|"answer + S# citations"| API
   API --> M[(Session memory)]
 ```
 

@@ -53,7 +53,7 @@ Live provider tests live in `tests/live/` and skip without keys.
 
 ## Notes
 - `data/documents/` and `data/index/` are created on first use (empty folders are not stored in the repo).
-- Demo video: not included; see docs/EVALUATION_REPORT.md for what was tested live.
+- `python demo/offline_demo_server.py` runs the API with a MOCK embedder and extractive generator (no keys, no network) so the UI can be shown offline. Its answers are labelled and are not Gemini output. What was tested with real providers is in docs/EVALUATION_REPORT.md.
 
 ## Privacy
 No documents, indexes or keys are shipped. Your uploads stay in `data/` (git-ignored).

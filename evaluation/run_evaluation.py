@@ -1,3 +1,4 @@
+
 import json
 import logging
 import random
@@ -204,9 +205,6 @@ def evaluate():
         vector_store=vector_store,
     )
 
-    # One batched request for all query embeddings (free-tier friendly).
-    embedder.prefetch_queries([item["question"] for item in queries])
-
     results = []
     hits = 0
     reciprocal_ranks = []
@@ -234,13 +232,6 @@ def evaluate():
         expected_page = item["expected_page"]
         answerable = item["answerable"]
 
-        # Some questions are legitimately answered by more than one
-        # page (for example two editions of the same policy).
-        accepted = {(expected_source, expected_page)} | {
-            (alt["source"], alt["page"])
-            for alt in item.get("also_accept", [])
-        }
-
         print("\n" + "=" * 70)
         print(
             f"QUERY {index + 1}/{len(queries)}: {question}"
@@ -248,7 +239,7 @@ def evaluate():
         print("=" * 70)
 
         # Respect free-tier request limits.
-        if index > 0 and not embedder.has_cached_query(question):
+        if index > 0:
             logger.info(
                 "Waiting %d seconds before next query...",
                 REQUEST_INTERVAL,
@@ -295,8 +286,8 @@ def evaluate():
 
             is_relevant = (
                 answerable
-                and (chunk["source"], chunk["page_number"])
-                in accepted
+                and chunk["source"] == expected_source
+                and chunk["page_number"] == expected_page
             )
 
             if is_relevant and first_relevant_rank is None:
@@ -339,7 +330,6 @@ def evaluate():
             "answerable": answerable,
             "expected_source": expected_source,
             "expected_page": expected_page,
-            "also_accept": item.get("also_accept", []),
             "first_relevant_rank": first_relevant_rank,
             "hit_at_5": hit,
             "reciprocal_rank": reciprocal_rank,

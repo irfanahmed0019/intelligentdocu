@@ -1,7 +1,30 @@
-.env
-.venv/
+# Python
 __pycache__/
+*.py[cod]
 .pytest_cache/
-data/documents/*
+
+# Virtual environments
+venv/
+.venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# Generated indexes
 data/index/*
-!data/**/.gitkeep
+
+# Uploaded documents and extracted images
+data/documents/*
+
+# Preserve directories
+!data/index/.gitkeep
+!data/documents/.gitkeep
+
+# Logs
+*.log

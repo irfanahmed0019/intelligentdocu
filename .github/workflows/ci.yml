@@ -1,5 +1,5 @@
-# Runs the offline test suite on every push and pull request.
-# No API keys are needed: the tests use fake embedding and answer providers.
+# Runs the test suite on every push and pull request.
+# No API keys are needed: tests that need a key or a built index skip themselves.
 name: CI
 
 on:

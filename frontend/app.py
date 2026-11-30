@@ -10,24 +10,25 @@ import requests
 import streamlit as st
 
 
-# Streamlit frontend for IntelligentDocu.
-# It only renders the UI and calls the FastAPI backend; all RAG
-# logic lives in the backend.
+# ============================================================
+# IntelligentDocu frontend
+# Talks to the existing FastAPI backend. It does not implement
+# a second RAG pipeline.
+# ============================================================
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 API_URL = os.getenv("INTELLIGENTDOCU_API", "http://127.0.0.1:8000").rstrip("/")
 REQUEST_TIMEOUT = int(os.getenv("INTELLIGENTDOCU_TIMEOUT", "180"))
-# Indexing waits between Voyage free-tier batches, so uploads need longer.
-UPLOAD_TIMEOUT = int(os.getenv("INTELLIGENTDOCU_UPLOAD_TIMEOUT", "900"))
 
 st.set_page_config(
     page_title="IntelligentDocu",
-    page_icon="I",
+    page_icon="📚",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# Styling
+# --------------------------- Styling ---------------------------
+
 st.markdown("""
 <style>
 
@@ -101,7 +102,8 @@ footer {
 """, unsafe_allow_html=True)
 
 
-# Session state
+# ------------------------ Session state ------------------------
+
 defaults = {
     "session_id": str(uuid.uuid4()),
     "messages": [],
@@ -114,7 +116,8 @@ for key, value in defaults.items():
         st.session_state[key] = value
 
 
-# API helpers
+# -------------------------- API helpers -------------------------
+
 def api_request(method: str, path: str, **kwargs) -> Any:
     """Call the backend and surface useful HTTP errors."""
     url = f"{API_URL}{path}"
@@ -145,10 +148,40 @@ def api_request(method: str, path: str, **kwargs) -> Any:
         return {"message": response.text}
 
 
-def health_status() -> tuple[bool, str]:
+def get_openapi() -> dict:
     try:
-        payload = api_request("GET", "/health", timeout=5)
-        return True, str(payload.get("status", "API reachable"))
+        result = api_request("GET", "/openapi.json", timeout=8)
+        return result if isinstance(result, dict) else {}
+    except Exception:
+        return {}
+
+
+def discover_route(openapi: dict, candidates: list[tuple[str, str]]) -> str | None:
+    paths = openapi.get("paths", {})
+    for path, method in candidates:
+        item = paths.get(path, {})
+        if method.lower() in item:
+            return path
+    return None
+
+
+def health_status(openapi: dict) -> tuple[bool, str]:
+    paths = openapi.get("paths", {})
+    candidates = ["/health", "/"]
+    for path in candidates:
+        if path in paths and "get" in paths[path]:
+            try:
+                payload = api_request("GET", path, timeout=5)
+                return True, str(payload.get("status", payload.get("message", "API reachable")))
+            except Exception:
+                pass
+    # A reachable OpenAPI document proves the API server is running,
+    # even if it has no dedicated health endpoint.
+    if openapi:
+        return True, "API reachable (OpenAPI)"
+    try:
+        api_request("GET", "/openapi.json", timeout=5)
+        return True, "API reachable"
     except Exception as exc:
         return False, str(exc)
 
@@ -238,15 +271,16 @@ def render_chat() -> None:
                         page = source.get("page_number")
                         if page is not None:
                             label += f" · Page {page}"
-                        st.caption(label)
+                        st.caption(f"📄 {label}")
                 if msg.get("retrieval_query"):
                     with st.expander("Retrieval query"):
                         st.code(msg["retrieval_query"])
 
 
-# Sidebar
+# -------------------------- Sidebar -----------------------------
+
 with st.sidebar:
-    st.markdown("## IntelligentDocu")
+    st.markdown("## 📚 IntelligentDocu")
     st.caption("AI document Q&A with retrieval-augmented generation")
     st.divider()
 
@@ -261,7 +295,7 @@ with st.sidebar:
     st.session_state.page = selected
 
     st.divider()
-    if st.button("+ New conversation", use_container_width=True):
+    if st.button("＋ New conversation", use_container_width=True):
         st.session_state.messages = []
         st.session_state.session_id = str(uuid.uuid4())
         activity("Started a new conversation")
@@ -271,10 +305,23 @@ with st.sidebar:
     st.caption("IntelligentDocu · Local development")
 
 
-# Shared backend state
-is_online, health_message = health_status()
+# ----------------------- Shared backend state -------------------
 
-# Header
+openapi = get_openapi()
+is_online, health_message = health_status(openapi)
+upload_path = discover_route(openapi, [("/upload", "post")]) or "/upload"
+ask_path = discover_route(openapi, [("/ask", "post")]) or "/ask"
+delete_session_path = discover_route(
+    openapi,
+    [("/session/{session_id}", "delete")],
+)
+document_list_path = discover_route(
+    openapi,
+    [("/documents", "get"), ("/files", "get"), ("/document", "get")],
+)
+
+# ------------------------------ Header --------------------------
+
 st.markdown('<div class="hero">Your documents. One conversation.</div>', unsafe_allow_html=True)
 st.markdown('<div class="subhero">Ask questions and get answers grounded in your files.</div>', unsafe_allow_html=True)
 
@@ -289,7 +336,8 @@ with refresh_col:
         st.rerun()
 
 
-# Overview
+# ------------------------------ Overview ------------------------
+
 if st.session_state.page == "Overview":
     st.subheader("Workspace overview")
     c1, c2, c3 = st.columns(3)
@@ -306,13 +354,14 @@ if st.session_state.page == "Overview":
         st.rerun()
 
 
-# Ask documents
+# --------------------------- Ask documents ----------------------
+
 elif st.session_state.page == "Ask documents":
     chat_col, side_col = st.columns([1.65, 1], gap="large")
 
     with chat_col:
         with st.container(border=True):
-            st.markdown("### DOCUMENT ASSISTANT")
+            st.markdown("### ✨ DOCUMENT ASSISTANT")
             st.caption(f"Conversation ID: {st.session_state.session_id[:8]}…")
             chat_box = st.container(height=480)
             with chat_box:
@@ -342,7 +391,7 @@ elif st.session_state.page == "Ask documents":
 
     with side_col:
         with st.container(border=True):
-            st.markdown("### Document library")
+            st.markdown("### 📁 Document library")
             st.caption("PDF and TXT · Multiple files supported")
             uploaded = st.file_uploader(
                 "Choose documents",
@@ -353,7 +402,7 @@ elif st.session_state.page == "Ask documents":
             if uploaded:
                 st.caption(f"{len(uploaded)} file(s) selected")
                 for item in uploaded:
-                    st.write(f"{item.name} · {item.size:,} bytes")
+                    st.write(f"📄 {item.name} · {item.size:,} bytes")
 
                 if st.button("Upload and index", type="primary", use_container_width=True):
                     files = [
@@ -362,7 +411,7 @@ elif st.session_state.page == "Ask documents":
                     ]
                     try:
                         with st.spinner("Uploading, extracting, chunking and indexing..."):
-                            result = api_request("POST", "/upload", files=files, timeout=UPLOAD_TIMEOUT)
+                            result = api_request("POST", upload_path, files=files)
                         st.success(result.get("message", "Upload request completed."))
                         if result:
                             with st.expander("Upload response"):
@@ -373,7 +422,7 @@ elif st.session_state.page == "Ask documents":
                         st.error(str(exc))
 
         with st.container(border=True):
-            st.markdown("### Answer details")
+            st.markdown("### 🧠 Answer details")
             last_answer = next(
                 (m for m in reversed(st.session_state.messages) if m["role"] == "assistant"),
                 None,
@@ -388,26 +437,35 @@ elif st.session_state.page == "Ask documents":
                 st.caption("Ask a question to see its source information.")
 
         with st.container(border=True):
-            st.markdown("### Recent activity")
+            st.markdown("### 🕒 Recent activity")
             if st.session_state.activity:
                 for entry in st.session_state.activity:
-                    st.write(f"- {entry}")
+                    st.write(f"✓ {entry}")
             else:
                 st.caption("No activity yet.")
 
 
-# Document library
+# ------------------------- Document library ----------------------
+
 elif st.session_state.page == "Document library":
     st.subheader("Document library")
     st.write("Upload and index files from the Ask documents page.")
-    try:
-        payload = api_request("GET", "/documents")
-        st.json(payload)
-    except Exception as exc:
-        st.warning(f"Could not load document listing: {exc}")
+    if document_list_path:
+        try:
+            payload = api_request("GET", document_list_path)
+            st.json(payload)
+        except Exception as exc:
+            st.warning(f"Could not load document listing: {exc}")
+    else:
+        st.info(
+            "Your current API does not expose a document-list endpoint. "
+            "The upload and question-answering features can still work. "
+            "To show a live library here, add a GET /documents endpoint to FastAPI."
+        )
 
 
-# Evaluations
+# ----------------------------- Evaluations -----------------------
+
 elif st.session_state.page == "Evaluations":
     st.subheader("Retrieval evaluation")
     st.caption("These values are read from your saved local evaluation reports.")
@@ -448,21 +506,26 @@ elif st.session_state.page == "Evaluations":
     st.caption("The evaluation command may call the embedding provider and can be subject to its API rate limits.")
 
 
-# Settings
+# ------------------------------- Settings ------------------------
+
 elif st.session_state.page == "Settings":
     st.subheader("Settings")
     st.markdown("### Backend")
     st.code(API_URL)
     st.write("Status:", "Online" if is_online else "Offline")
-    with st.expander("API routes"):
-        st.json({"GET": ["/health", "/documents"], "POST": ["/upload", "/ask"], "DELETE": ["/session/{session_id}"]})
+    with st.expander("Discovered API routes"):
+        st.json(openapi.get("paths", {}))
 
     st.divider()
     st.markdown("### Conversation")
     st.caption(f"Session ID: {st.session_state.session_id}")
     if st.button("Clear conversation", type="secondary"):
         try:
-            api_request("DELETE", f"/session/{st.session_state.session_id}")
+            if delete_session_path:
+                route = delete_session_path.replace(
+                    "{session_id}", st.session_state.session_id
+                )
+                api_request("DELETE", route)
             st.session_state.messages = []
             st.session_state.session_id = str(uuid.uuid4())
             activity("Cleared conversation")
@@ -476,6 +539,7 @@ elif st.session_state.page == "Settings":
     st.caption("Set INTELLIGENTDOCU_API to change the FastAPI base URL.")
 
 
-# Footer
+# -------------------------------- Footer --------------------------
+
 st.divider()
 st.caption("IntelligentDocu · Document retrieval and question answering")

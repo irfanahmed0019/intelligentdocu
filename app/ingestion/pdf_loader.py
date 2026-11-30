@@ -35,9 +35,11 @@ def load_pdf(
     if min_text_chars < 0:
         raise ValueError("Minimum text characters cannot be negative")
 
+    # pages kept for the index
     documents = []
     skipped_pages = []
     ocr_pages = []
+    # folder for page pictures of this PDF
     image_dir = path.parent / "extracted_images" / path.stem
 
     try:
@@ -46,10 +48,13 @@ def load_pdf(
                 raise ValueError(f"Encrypted PDF is not supported: {path.name}")
 
             for page_number, page in enumerate(pdf, start=1):
+                # embedded text, in reading order
                 text = page.get_text("text", sort=True).strip()
+                # how many pictures the page has
                 image_count = len(page.get_image_info())
                 has_visual_content = bool(image_count or page.get_drawings())
 
+                # almost no text means a scanned page, so try OCR
                 if enable_ocr and len(text) < min_text_chars:
                     try:
                         text_page = page.get_textpage_ocr(language=ocr_language, dpi=ocr_dpi, full=True)
@@ -60,10 +65,12 @@ def load_pdf(
                     except RuntimeError as exc:
                         logger.warning("OCR failed on page %d of %s: %s", page_number, path.name, exc)
 
+                # only set when the page has pictures or drawings
                 image_path = None
                 if has_visual_content:
                     image_dir.mkdir(parents=True, exist_ok=True)
                     output_path = image_dir / f"page_{page_number:04d}.png"
+                    # render the page at 1.5x so it stays readable
                     pixmap = page.get_pixmap(matrix=pymupdf.Matrix(1.5, 1.5), alpha=False)
                     pixmap.save(output_path)
                     image_path = str(output_path)

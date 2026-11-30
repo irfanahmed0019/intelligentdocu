@@ -86,7 +86,7 @@ venv\Scripts\activate
 ### 3. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt -r frontend/requirements.txt
 ```
 
 ### 4. Configure API keys
@@ -135,6 +135,7 @@ API documentation:
 Run the test suite:
 
 ```bash
+pip install -r requirements-dev.txt
 pytest
 ```
 
@@ -203,3 +204,15 @@ This project was developed within a short **2–3 day assessment timeline**. I f
 There are areas that can be improved, but I did my best to deliver a working implementation within the available time.
 
 **IntelligentDocu is an assessment project and is not intended to be a production-ready platform yet.**
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) installs the dependencies and runs the
+offline tests on every push and pull request. No API keys are needed for it.
+
+## Deployment
+
+The `Dockerfile` runs the API and the Streamlit UI in one container
+(`deploy/start.sh`). Set `VOYAGE_API_KEY` and `GEMINI_API_KEY` as secrets on the host,
+never in the repository. Uploaded files and the index are stored on the container's
+disk, so a free host that restarts will start with an empty library.

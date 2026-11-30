@@ -28,6 +28,7 @@ class RAGPipeline:
         if max_turns <= 0:
             raise ValueError("max_turns must be positive")
 
+        # Voyage embeddings (a fake can be passed in for tests)
         self.embedder = embedder or Embedder()
 
         # A fresh checkout has no index yet: start empty and let
@@ -38,8 +39,11 @@ class RAGPipeline:
             logger.warning("No index found at %s. Starting with an empty index.", index_path)
             self.vector_store = VectorStore()
 
+        # retriever joins Voyage and FAISS
         self.retriever = Retriever(embedder=self.embedder, vector_store=self.vector_store)
+        # Gemini writes the final answer
         self.generator = generator or Generator()
+        # turns follow-ups into standalone questions
         self.query_rewriter = query_rewriter or QueryRewriter()
 
         # Default memory for standalone usage and tests; the API passes
@@ -54,14 +58,18 @@ class RAGPipeline:
             raise ValueError("Question cannot be empty")
 
         active_memory = memory if memory is not None else self.memory
+        # recent turns as plain text
         history = active_memory.format_history()
 
+        # step 1: rewrite the question
         search_query = self.query_rewriter.rewrite(query=question, conversation_history=history)
         if not search_query or not search_query.strip():
             search_query = question.strip()
         logger.info("Original question: %s | Retrieval query: %s", question, search_query)
 
+        # step 2: fetch the closest chunks
         retrieved_chunks = self.retriever.retrieve(query=search_query, top_k=self.top_k)
+        # step 3: answer only from those chunks
         response = self.generator.generate(query=search_query, retrieved_chunks=retrieved_chunks)
 
         if not isinstance(response, dict):
@@ -69,5 +77,6 @@ class RAGPipeline:
         if "answer" not in response:
             raise RuntimeError("Generator response is missing the answer field")
 
+        # step 4: remember this turn for the next follow-up
         active_memory.add_turn(question=question, answer=response["answer"])
         return {**response, "original_question": question, "retrieval_query": search_query}

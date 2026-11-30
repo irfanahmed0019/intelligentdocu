@@ -162,6 +162,32 @@ The evaluation set is small: 10 questions (8 answerable) over one document colle
 
 Scanned-PDF OCR has not been validated on real scanned documents. Large-corpus performance, concurrency, and latency percentiles have not been measured. See the evaluation report for the full list.
 
-## Project note
+## Development Approach & AI Tool Usage
 
-This was built for a short technical-assessment timeline. I focused on getting the upload-to-answer path working, testing the main failure cases, and recording what still needs work. It should be treated as an assessment project, not a production deployment.
+Both projects were developed within the 2-3 day assessment timeline. I prioritised building functional applications that addressed the core requirements while keeping the architecture modular and the implementation practical.
+
+I used AI coding assistants as development tools to accelerate research, explore implementation approaches, assist with debugging, review code, and improve documentation. This helped me work more efficiently within the available time.
+
+However, AI-generated suggestions and code were not treated as automatically correct. I reviewed the proposed implementations, checked them against the project requirements, tested important functionality, and made the final decisions about architecture, technology choices, and implementation trade-offs.
+
+My responsibilities included:
+
+- Understanding the problem statements and translating requirements into application features.
+- Selecting the technologies and designing the processing pipelines.
+- Reviewing and adapting AI-assisted implementation suggestions.
+- Testing functionality, identifying failures, and addressing issues.
+- Evaluating results and documenting limitations.
+- Deciding which improvements were practical within the assessment timeline.
+
+Given the limited development time, some areas remain open for improvement. These are documented alongside possible future enhancements.
+
+My approach was to use AI to improve development speed while retaining responsibility for the engineering decisions, implementation quality, and final results. See also [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md).
+
+### IntelligentDocu decisions
+
+- **Chunking:** fixed 500-word windows with 100 words of overlap, cut per page so every chunk keeps its file and page number for citations. It is not semantic chunking; the trade-off is that a fact can still straddle a boundary.
+- **Embeddings:** Voyage `voyage-4-lite`, with separate document and query input types. Chosen for its free tier and no local hosting. The free tier's request limit is why uploads are paced.
+- **FAISS:** a flat exact index (`IndexFlatIP`) over L2-normalised vectors, so inner product equals cosine similarity. Exact search suits a small corpus; a large one would need a different index.
+- **BM25:** kept as a separate keyword baseline for evaluation only. The live pipeline is dense retrieval, not hybrid.
+- **Evaluation:** 10 hand-labelled queries (8 answerable, 2 not). Dense Hit@5 1.00 and MRR@5 1.00, BM25 0.75 and 0.69. Small set, so it describes this test only.
+- **Grounded generation:** Gemini gets only the retrieved chunks and returns JSON with `answered`, `answer` and `source_ids`. The code drops source IDs it did not supply and turns an answer with no valid source into an unanswered one. This does not prove every sentence is supported; see [docs/RELIABILITY_ANALYSIS.md](docs/RELIABILITY_ANALYSIS.md).

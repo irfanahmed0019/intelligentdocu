@@ -35,14 +35,17 @@ def chunk_document(document: DocumentPage, chunk_size: int = 500, overlap: int =
     if overlap < 0 or overlap >= chunk_size:
         raise ValueError("Overlap must be >= 0 and < chunk size")
 
+    # work on words, not characters, so chunk size is easy to reason about
     words = document.text.split()
     if not words:
         return []
 
+    # chunks we build and return
     chunks = []
     start = 0
     chunk_id = 0
     while start < len(words):
+        # the last chunk can be shorter than chunk_size
         end = min(start + chunk_size, len(words))
         chunks.append(DocumentChunk(
             text=" ".join(words[start:end]),
@@ -55,9 +58,11 @@ def chunk_document(document: DocumentPage, chunk_size: int = 500, overlap: int =
             start_word=start,
             end_word=end,
         ))
+        # next chunk on this page
         chunk_id += 1
         if end == len(words):
             break
+        # step back by the overlap so neighbouring chunks share words
         start = end - overlap
 
     return chunks

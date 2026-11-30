@@ -7,76 +7,46 @@ from app.ingestion.chunker import chunk_document
 from app.retrieval.embedder import Embedder
 from app.retrieval.vector_store import VectorStore
 
-
 DOCUMENT_DIR = Path("data/documents")
 INDEX_DIR = Path("data/index")
 
-# Conservative settings for the free trial.
+# Voyage's free tier allows 3 requests per minute, so chunks are
+# embedded in small batches with a wait between them.
 BATCH_SIZE = 5
 REQUEST_DELAY = 21
 
 
 def build_index(document_dir: Path = DOCUMENT_DIR):
-
     embedder = Embedder()
     vector_store = VectorStore(dimension=1024)
 
     all_chunks = []
-
-    # Load and chunk supported documents.
     for file_path in sorted(document_dir.iterdir()):
-
         if file_path.suffix.lower() not in {".pdf", ".txt"}:
             continue
-
         print(f"Processing: {file_path.name}")
-
-        documents = load_document(file_path)
-
-        for document in documents:
-
-            chunks = chunk_document(
-                document,
-                chunk_size=500,
-                overlap=100,
-            )
-
-            all_chunks.extend(chunks)
+        for document in load_document(file_path):
+            all_chunks.extend(chunk_document(document, chunk_size=500, overlap=100))
 
     if not all_chunks:
         raise ValueError("No document chunks found")
-
     print(f"\nTotal chunks: {len(all_chunks)}")
 
-    # Generate embeddings in small batches.
     for start in range(0, len(all_chunks), BATCH_SIZE):
-
         batch = all_chunks[start:start + BATCH_SIZE]
-
         if start > 0:
             print(f"Waiting {REQUEST_DELAY} seconds...")
             time.sleep(REQUEST_DELAY)
 
         texts = [chunk.text for chunk in batch]
-
-        print(
-            f"Embedding chunks "
-            f"{start + 1}-{start + len(batch)}"
-            f"/{len(all_chunks)}"
-        )
-
+        print(f"Embedding chunks {start + 1}-{start + len(batch)}/{len(all_chunks)}")
         embeddings = embedder.embed_documents(texts)
-
-        vector_store.add(
-            embeddings=embeddings,
-            chunks=batch,
-        )
-
+        vector_store.add(embeddings=embeddings, chunks=batch)
         print(f"Progress: {vector_store.size}/{len(all_chunks)}")
 
-    # Save only after every batch succeeds.
+    # Save only after every batch succeeds, so a half-built index
+    # never overwrites a good one.
     vector_store.save(INDEX_DIR)
-
     print("\nIndex successfully built!")
     print("Vectors stored:", vector_store.size)
 

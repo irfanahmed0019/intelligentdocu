@@ -1,218 +1,166 @@
 # IntelligentDocu
 
-A document-based question-answering system built with **Retrieval-Augmented Generation (RAG)**.
+IntelligentDocu is a document question-answering app built with Retrieval-Augmented Generation (RAG). Upload PDF or TXT files, ask questions about them, and get answers with references to the source file and page.
 
-Upload PDF or TXT documents, ask questions about their content, and get answers with source references.
+## What it does
 
-## Features
+- Accepts multiple PDF and TXT files.
+- Extracts text and keeps page information for citations.
+- Splits text into overlapping chunks.
+- Creates embeddings with Voyage AI (`voyage-4-lite`).
+- Stores vectors in FAISS and retrieves the closest chunks.
+- Uses Google Gemini to write an answer from the retrieved text.
+- Rewrites follow-up questions using recent conversation history.
+- Returns source references and can abstain when the supplied context does not support an answer.
+- Includes BM25 as a separate keyword-retrieval baseline for evaluation.
 
-- Upload multiple PDF and TXT files.
-- Extract text and split it into searchable chunks.
-- Generate embeddings using Voyage AI.
-- Store document vectors using FAISS.
-- Retrieve information using dense search or BM25.
-- Generate context-based answers using Google Gemini.
-- Display source filenames and page references.
-- Support follow-up questions through conversation sessions.
-- Handle unanswered questions and conflicting information.
-- Provide a Streamlit interface and FastAPI backend.
+## Stack
 
-## Tech Stack
-
-| Component | Technology |
+| Part | Technology |
 |---|---|
-| Language | Python |
-| Backend | FastAPI |
-| Frontend | Streamlit |
-| Embeddings | Voyage AI (`voyage-4-lite`) |
-| Vector Search | FAISS |
-| Keyword Search | BM25 |
-| LLM | Google Gemini |
-| PDF Processing | PyMuPDF |
+| Backend API | FastAPI |
+| User interface | Streamlit |
+| Embeddings | Voyage AI |
+| Vector search | FAISS |
+| Keyword baseline | BM25 |
+| Answer generation and query rewriting | Google Gemini |
+| PDF text extraction | PyMuPDF |
+| Tests | pytest |
 
-## How It Works
+## How a question is answered
 
-1. Upload PDF or TXT documents.
-2. Extract their text.
-3. Split text into 500-word chunks with 100-word overlap.
-4. Generate embeddings for each chunk.
-5. Store embeddings in FAISS.
-6. Retrieve relevant chunks when a question is asked.
-7. Send the retrieved context to Gemini.
-8. Return an answer with source references.
+1. The question is received by FastAPI.
+2. Recent conversation turns are used to rewrite follow-up questions when needed.
+3. Voyage AI embeds the resulting search query.
+4. FAISS returns up to five similar chunks.
+5. The retrieved text is sent to Gemini with instructions to answer only from that context.
+6. The response is checked for valid source IDs and returned with file and page references.
 
-## Project Structure
+The document ingestion path is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-```text
-IntelligentDocu/
-├── app/
-│   ├── api/
-│   ├── generation/
-│   ├── ingestion/
-│   ├── retrieval/
-│   └── rag_pipeline.py
-├── frontend/
-├── evaluation/
-├── tests/
-├── sample_docs/
-├── docs/
-├── demo/
-├── requirements.txt
-└── README.md
-```
+## Requirements
 
-## Installation
+- Python 3.10 or newer
+- A Voyage AI API key
+- A Google Gemini API key
 
-### 1. Clone the repository
+The live providers have free-tier limits. In particular, the tested Voyage free tier was limited to three requests per minute, so indexing and asking questions may need pauses.
+
+## Setup
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/irfanahmed0019/intelligentdocu.git
 cd intelligentdocu
 ```
 
-### 2. Create and activate a virtual environment
+Create and activate a virtual environment:
 
 ```bash
 python -m venv venv
 source venv/bin/activate
 ```
 
-For Windows:
+On Windows PowerShell:
 
 ```powershell
-venv\Scripts\activate
+venv\Scripts\Activate.ps1
 ```
 
-### 3. Install dependencies
+Install the dependencies:
 
 ```bash
 pip install -r requirements.txt -r frontend/requirements.txt
 ```
 
-### 4. Configure API keys
+Create `.env` from the example file and add your own keys:
 
-Create a `.env` file using `.env.example`.
+```bash
+cp .env.example .env
+```
 
 ```env
 VOYAGE_API_KEY=your_voyage_api_key
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Keep your actual `.env` file private. Never commit API keys to GitHub.
+Do not commit `.env` or share your API keys.
 
-## Running the Application
+## Run the app
 
-Start the FastAPI backend:
+Start the API from the project root:
 
 ```bash
 uvicorn app.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open another terminal and start the Streamlit frontend:
+In a second terminal, activate the same virtual environment and start Streamlit:
 
 ```bash
 streamlit run frontend/app.py
 ```
 
-Open the local URL displayed by Streamlit.
-
-API documentation:
+Open the local address printed by Streamlit. FastAPI's interactive API page is available at:
 
 `http://127.0.0.1:8000/docs`
 
-## API Endpoints
+## API routes
 
-| Method | Endpoint | Description |
+| Method | Route | Purpose |
 |---|---|---|
-| GET | `/health` | Check backend status |
-| GET | `/documents` | List uploaded documents |
-| POST | `/upload` | Upload documents |
-| POST | `/ask` | Ask a question |
-| DELETE | `/session/{session_id}` | Clear a conversation session |
+| `GET` | `/health` | API status and indexed vector count |
+| `GET` | `/documents` | List indexed documents |
+| `POST` | `/upload` | Upload and index PDF/TXT files |
+| `POST` | `/ask` | Ask a question |
+| `DELETE` | `/session/{session_id}` | Clear a conversation session |
 
-## Testing
+Uploads are limited to 10 files per request and 20 MB per file. Only PDF and TXT files are accepted. Duplicate filenames and duplicate file content are rejected.
 
-Run the test suite:
+## Tests and evaluation
+
+Run the offline tests:
 
 ```bash
 pip install -r requirements-dev.txt
 pytest
 ```
 
-Compare dense retrieval and BM25:
+Run the BM25 comparison:
 
 ```bash
 python -m evaluation.compare_retrievers
 ```
 
-Current offline test results:
+Run the dense-retrieval evaluation with a Voyage key:
 
-- **50 tests passed**
-- **2 live provider tests skipped** (require API keys)
+```bash
+python -m evaluation.run_evaluation
+```
 
-## Evaluation Results
+The recorded offline run had **50 passing tests** and **2 live-provider tests skipped** because they require API keys. The 17-query live evaluation and its limitations are in [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md).
 
-The retrieval evaluation used 17 queries across a small sample corpus containing 12 chunks.
+## CI and deployment
 
-| Metric | Dense Retrieval | BM25 |
-|---|---:|---:|
-| Hit@5 | 1.00 | 1.00 |
-| MRR@5 | 1.00 | 1.00 |
+GitHub Actions (`.github/workflows/ci.yml`) installs the dependencies and runs the offline tests on every push and pull request. It needs no API keys.
 
-These results show that both retrieval methods worked on the test set. The corpus is too small to conclude that one method performs better.
-
-Generated answers were also manually checked against their source passages.
-
-See [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md) for the full results and limitations.
-
-## Limitations
-
-- Uses fixed-size chunking rather than semantic chunking.
-- Scanned PDFs requiring OCR are not supported.
-- Retrieval evaluation uses a small document collection.
-- Similarity scores alone cannot reliably identify unanswerable questions.
-- Answer quality and source support have been manually evaluated on a limited sample.
-- External API availability and rate limits can affect the application.
-- Large-scale performance and concurrent usage have not been evaluated.
-
-## Future Improvements
-
-- Implement semantic chunking.
-- Combine dense retrieval and BM25 using hybrid search.
-- Add a reranking model.
-- Improve unanswerable-question detection.
-- Add OCR support for scanned documents.
-- Expand evaluation using larger datasets.
-- Add persistent conversation storage.
-- Improve performance and deployment support.
+The `Dockerfile` runs the API and the Streamlit UI in one container (`deploy/start.sh`). The app is deployed on Render's free plan and redeploys on every push to `main`. Set `VOYAGE_API_KEY` and `GEMINI_API_KEY` as environment variables on the host, never in the repository. The free plan sleeps when idle, so the first request can take about 50 seconds, and uploaded files and the index are lost when it restarts.
 
 ## Documentation
 
-More technical details are available in the `docs/` directory:
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): system diagram and request flows
+- [`docs/TECHNICAL_DECISIONS.md`](docs/TECHNICAL_DECISIONS.md): implementation choices and trade-offs
+- [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md): retrieval and answer checks
+- [`docs/REQUIREMENTS_MAPPING.md`](docs/REQUIREMENTS_MAPPING.md): assessment requirements and evidence
+- [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md): common errors
+- [`docs/DEMO.md`](docs/DEMO.md): demo scenarios and run instructions
 
-- `ARCHITECTURE.md` - System architecture and workflow.
-- `TECHNICAL_DECISIONS.md` - Engineering decisions and reasoning.
-- `EVALUATION_REPORT.md` - Evaluation results and limitations.
-- `REQUIREMENTS_MAPPING.md` - Assessment requirement mapping.
-- `DEMO.md` - Demonstration instructions.
-- `TROUBLESHOOTING.md` - Common issues and solutions.
+## Known limits
 
-## Project Note
+The evaluation corpus contains only 12 chunks. Dense retrieval and BM25 both scored 1.00 on Hit@5 and MRR@5, so this test does not show that one method is better. The answer checks were done manually. There is no automated faithfulness score.
 
-This project was developed within a short **2–3 day assessment timeline**. I focused on building a functional end-to-end application, testing its main workflows, and documenting the important technical decisions.
+Scanned-PDF OCR has not been validated on real scanned documents. Large-corpus performance, concurrency, and latency percentiles have not been measured. See the evaluation report for the full list.
 
-There are areas that can be improved, but I did my best to deliver a working implementation within the available time.
+## Project note
 
-**IntelligentDocu is an assessment project and is not intended to be a production-ready platform yet.**
-
-## CI
-
-GitHub Actions (`.github/workflows/ci.yml`) installs the dependencies and runs the
-offline tests on every push and pull request. No API keys are needed for it.
-
-## Deployment
-
-The `Dockerfile` runs the API and the Streamlit UI in one container
-(`deploy/start.sh`). Set `VOYAGE_API_KEY` and `GEMINI_API_KEY` as secrets on the host,
-never in the repository. Uploaded files and the index are stored on the container's
-disk, so a free host that restarts will start with an empty library.
+This was built for a short technical-assessment timeline. I focused on getting the upload-to-answer path working, testing the main failure cases, and recording what still needs work. It should be treated as an assessment project, not a production deployment.

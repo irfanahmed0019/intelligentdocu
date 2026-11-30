@@ -1,0 +1,32 @@
+# Runs the offline test suite on every push and pull request.
+# No API keys are needed: the tests use fake embedding and answer providers.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            frontend/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt -r frontend/requirements.txt
+
+      - name: Check that every module compiles
+        run: python -m compileall -q app frontend evaluation demo
+
+      - name: Run tests
+        run: python -m pytest

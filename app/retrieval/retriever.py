@@ -6,7 +6,9 @@ class Retriever:
     """Embed the user's query and find the closest chunks in FAISS."""
 
     def __init__(self, embedder: Embedder, vector_store: VectorStore):
+        # Voyage embedder, turns text into vectors
         self.embedder = embedder
+        # FAISS store that holds the chunk vectors
         self.vector_store = vector_store
 
     def retrieve(self, query: str, top_k: int = 5) -> list[dict]:
@@ -15,9 +17,12 @@ class Retriever:
         if top_k <= 0:
             raise ValueError("top_k must be positive")
 
+        # embed the question with the same model as the chunks
         query_embedding = self.embedder.embed_query(query)
+        # FAISS finds the closest chunks
         search_results = self.vector_store.search(query_embedding=query_embedding, top_k=top_k)
 
+        # plain dicts so the generator does not need the chunk class
         return [
             {
                 "text": chunk.text,

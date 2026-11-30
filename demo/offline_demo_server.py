@@ -5,6 +5,7 @@ calls. Answers shown here are NOT real LLM answers.
 Run: python demo/offline_demo_server.py   (serves the API on port 8000)
 """
 import hashlib
+import os
 import re
 import sys
 from pathlib import Path
@@ -12,10 +13,15 @@ from pathlib import Path
 import numpy as np
 import uvicorn
 
+# the real clients are created and then replaced, so placeholder keys are enough
+os.environ.setdefault("VOYAGE_API_KEY", "offline-demo")
+os.environ.setdefault("GEMINI_API_KEY", "offline-demo")
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import app.api.main as api_main
 from app.rag_pipeline import RAGPipeline
+from app.retrieval.retriever import Retriever
 
 DIM = 1024
 STOP = set("the a an of to is are in on for how what does do many much can be and or it its with by at as".split())
@@ -65,8 +71,12 @@ class MockGenerator:
 
 class DemoPipeline(RAGPipeline):
     def __init__(self, **kw):
-        super().__init__(embedder=MockEmbedder(), generator=MockGenerator(),
-                         query_rewriter=MockRewriter(), **kw)
+        super().__init__(**kw)
+        # swap the real providers for the offline mocks
+        self.embedder = MockEmbedder()
+        self.retriever = Retriever(embedder=self.embedder, vector_store=self.vector_store)
+        self.generator = MockGenerator()
+        self.query_rewriter = MockRewriter()
 
 
 api_main.RAGPipeline = DemoPipeline

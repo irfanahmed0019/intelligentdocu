@@ -44,7 +44,7 @@ The API currently accepts up to 10 files per request and limits each file to 20 
 
 1. The frontend sends a question and optional session ID to `POST /ask`.
 2. FastAPI gets or creates the session's conversation memory.
-3. The query rewriter uses recent turns to resolve follow-up references. A first question with no history skips rewriting. An empty rewrite falls back to the original question; a failed Gemini call is not caught and ends the request with an error.
+3. The query rewriter uses recent turns to resolve follow-up references. A first question with no history skips rewriting. An empty rewrite, or a failed rewrite call, falls back to the original question.
 4. Voyage AI embeds the search query.
 5. The FAISS retriever returns up to five chunks.
 6. The generator builds a prompt from those chunks and asks Gemini for structured JSON.
@@ -71,14 +71,14 @@ Conversation memory stores up to five question-and-answer turns for each session
 | No readable text or no chunks | HTTP 422 on upload |
 | Empty question or invalid input in the pipeline | HTTP 422 on `/ask` |
 | Missing `VOYAGE_API_KEY` or `GEMINI_API_KEY` | `ValueError` when the pipeline starts, so the API does not start |
-| Gemini rate limit or 5xx | The generator raises `GeminiServiceUnavailable`, but `/ask` has no handler for it, so the client sees HTTP 502 |
+| Gemini rate limit or 5xx | The generator retries up to 2 more times (waits of 1 s and 3 s), then raises `GeminiServiceUnavailable`; `/ask` returns HTTP 503 with a `Retry-After: 30` header |
 | Voyage failure (including rate limits) | The Voyage client retries up to 3 times with a 90 s timeout; if it still fails, upload or ask returns HTTP 502 |
-| Query rewrite call fails | Not caught; HTTP 502 |
+| Query rewrite call fails | Logged; the original question is used |
 | Gemini returns empty text, invalid JSON, wrong fields or types | `RuntimeError`, HTTP 502 |
 | Gemini cites an ID that was not supplied | The ID is dropped; with no valid ID left, the answer becomes unanswered |
 | Retrieval returns no chunks | Unanswered response without calling Gemini |
 
-There is no application-level retry or backoff around Gemini.
+Gemini retries apply to the answer-generation call only, not to the query rewriter, and are bounded at 3 attempts in total. A permanent Gemini error (for example a 400) is not retried and returns HTTP 502.
 
 ## Limits
 

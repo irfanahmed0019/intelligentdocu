@@ -26,6 +26,7 @@ class FakeModels:
 def make_generator(monkeypatch, text=None, error=None):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     gen = Generator()
+    gen.retry_delays = ()
     gen.client = SimpleNamespace(models=FakeModels(text, error))
     return gen
 
@@ -114,3 +115,46 @@ def test_empty_question_is_rejected(monkeypatch):
     gen = make_generator(monkeypatch, reply())
     with pytest.raises(ValueError):
         gen.generate("  ", CHUNKS)
+
+
+class FlakyModels:
+    """Fails with the given status codes, then returns a good answer."""
+
+    def __init__(self, codes):
+        self.codes, self.calls = list(codes), 0
+
+    def generate_content(self, model, contents, config):
+        from google.genai import errors
+
+        self.calls += 1
+        if self.codes:
+            raise errors.APIError(self.codes.pop(0), {"error": {"message": "x"}})
+        return SimpleNamespace(text=reply())
+
+
+def flaky_generator(monkeypatch, codes):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    gen = Generator()
+    gen.retry_delays = (0, 0)
+    gen.client = SimpleNamespace(models=FlakyModels(codes))
+    return gen
+
+
+def test_temporary_failure_is_retried_then_succeeds(monkeypatch):
+    gen = flaky_generator(monkeypatch, [503, 429])
+    assert gen.generate("q", CHUNKS)["answered"] is True
+    assert gen.client.models.calls == 3
+
+
+def test_retries_are_bounded(monkeypatch):
+    gen = flaky_generator(monkeypatch, [503, 503, 503, 503, 503])
+    with pytest.raises(GeminiServiceUnavailable):
+        gen.generate("q", CHUNKS)
+    assert gen.client.models.calls == 3
+
+
+def test_permanent_error_is_not_retried(monkeypatch):
+    gen = flaky_generator(monkeypatch, [400])
+    with pytest.raises(RuntimeError):
+        gen.generate("q", CHUNKS)
+    assert gen.client.models.calls == 1

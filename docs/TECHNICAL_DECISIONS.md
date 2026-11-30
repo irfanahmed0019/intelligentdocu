@@ -36,7 +36,7 @@ It is not combined with FAISS in the live question-answering pipeline. On the sm
 
 A follow-up such as "What about the warranty?" is hard to retrieve without the previous topic. The query rewriter uses recent conversation history to turn it into a standalone search query.
 
-If the rewriter returns an empty string, the pipeline uses the original question. If the Gemini call itself fails, the error is not caught in the rewriter or the pipeline, and `/ask` returns HTTP 502. A fallback to the original question on a failed call is a sensible improvement, but it is not in the code today. A conversation with no history skips rewriting.
+If the rewriter returns an empty string, or the Gemini call fails for any reason, the pipeline logs a warning and searches with the original question. A conversation with no history skips rewriting. The cost of the fallback is that a follow-up such as "what about the warranty?" is then searched without its topic, so retrieval may be worse for that turn, but the user still gets an answer or a clear abstention instead of an error.
 
 ## 6. Grounded generation and citation checks
 

@@ -32,7 +32,7 @@ Status meanings:
 | Modular RAG pipeline | Separate ingestion, retrieval, generation, and API modules |
 | Preprocessing and chunking | PDF/TXT loaders and fixed word-window chunker |
 | Structured responses | Pydantic API schemas and structured Gemini JSON |
-| Exception handling | Input validation, Voyage client retries, and mapped HTTP errors (see `ARCHITECTURE.md`, error handling) |
+| Exception handling | Input validation, Voyage client retries, bounded Gemini retries, and mapped HTTP errors (503 when Gemini is unavailable) (see `ARCHITECTURE.md`, error handling) |
 | API or user interface | FastAPI and Streamlit |
 
 ## Reasoning questions
@@ -79,7 +79,7 @@ The dense-vs-BM25 comparison is indicative only: on the small evaluation corpus,
 |---|---|
 | Mandatory reasoning challenge | `RELIABILITY_ANALYSIS.md` |
 | AI tool disclosure | `AI_DISCLOSURE.md` (partial: the author's own tool list for the original code is not recorded) |
-| Testing with failure and edge cases | `tests/` (52 offline tests) |
+| Testing with failure and edge cases | `tests/` (58 offline tests) |
 | Limitations | README and `EVALUATION_REPORT.md`, section 5 |
 
 ## Remaining limitations

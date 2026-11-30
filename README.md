@@ -141,7 +141,7 @@ Run the dense-retrieval evaluation with a Voyage key:
 python -m evaluation.run_evaluation
 ```
 
-The offline suite has **52 passing tests** and **1 skipped** (it needs a Voyage API key and a built index). It runs without any keys and covers the chunker, loaders, FAISS store, BM25, generator validation and all API routes, including failure cases. Three more scripts under `tests/` are manual end-to-end checks that need real keys. The retrieval evaluation and its limits are in [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md).
+The offline suite has **58 passing tests** and **1 skipped** (it needs a Voyage API key and a built index). It runs without any keys and covers the chunker, loaders, FAISS store, BM25, generator validation and all API routes, including failure cases. Three more scripts under `tests/` are manual end-to-end checks that need real keys. The retrieval evaluation and its limits are in [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md).
 
 ## Documentation
 

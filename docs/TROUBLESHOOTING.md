@@ -4,7 +4,8 @@
 |---|---|---|
 | `GEMINI_API_KEY` missing | `.env` is absent or the variable is empty | Copy `.env.example` to `.env`, add the key, then restart the API |
 | `VOYAGE_API_KEY` missing | `.env` is absent or the variable is empty | Add the Voyage key to `.env` and restart |
-| HTTP 502 from `/ask` | Gemini or Voyage failed, rate-limited, or returned an unusable response (the API does not separate these cases; the server log has the cause) | Check the uvicorn log, wait a minute, then retry |
+| HTTP 503 from `/ask` | Gemini is temporarily unavailable or rate-limited (already tried 3 times) | Wait about 30 seconds (the `Retry-After` header), then retry |
+| HTTP 502 from `/ask` | Voyage failed or rate-limited, Gemini returned an unusable response, or another unexpected error (the server log has the cause) | Check the uvicorn log, wait a minute, then retry |
 | Question or upload fails with HTTP 502 soon after indexing | Voyage free tier was observed at 3 requests per minute, and the question embedding counts as a request | Wait about 60 seconds and try again |
 | Upload takes a while | Embedding requests are deliberately paced for the tested free tier | Let indexing finish; do not refresh during the upload |
 | HTTP 409 during upload | That filename is already indexed or on disk (content is not compared) | Check the document library and `data/documents/`; remove the old upload through the supported workflow before retrying |

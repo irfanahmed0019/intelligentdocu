@@ -115,6 +115,16 @@ def test_ask_rejects_empty_question(client):
     assert client.post("/ask", json={"question": ""}).status_code == 422
 
 
+def test_gemini_unavailable_is_503_with_retry_after(client):
+    from app.generation.generator import GeminiServiceUnavailable
+
+    client.app.state.pipeline.fail = GeminiServiceUnavailable("try later")
+    r = client.post("/ask", json={"question": "q"})
+    assert r.status_code == 503
+    assert r.json()["detail"] == "try later"
+    assert r.headers["Retry-After"] == "30"
+
+
 def test_ask_value_error_is_422_and_other_errors_are_502(client):
     client.app.state.pipeline.fail = ValueError("bad")
     assert client.post("/ask", json={"question": "q"}).status_code == 422

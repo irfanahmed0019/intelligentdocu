@@ -2,6 +2,7 @@
 import json
 import logging
 import os
+import time
 
 from dotenv import load_dotenv
 from google import genai
@@ -10,6 +11,9 @@ from google.genai import errors
 logger = logging.getLogger(__name__)
 
 load_dotenv()
+
+# Gemini statuses that are worth retrying a few times.
+RETRYABLE_STATUS_CODES = (429, 500, 502, 503, 504)
 
 
 class GeminiServiceUnavailable(RuntimeError):
@@ -42,6 +46,39 @@ class Generator:
 
         self.client = genai.Client(api_key=api_key)
         self.model = model
+
+        # Seconds to wait before each retry: at most 3 attempts in all.
+        self.retry_delays = (1, 3)
+
+    def _generate_with_retry(self, prompt: str, config: dict):
+        """Call Gemini, retrying temporary failures a few times."""
+
+        attempts = len(self.retry_delays) + 1
+
+        for attempt in range(attempts):
+
+            try:
+                return self.client.models.generate_content(
+                    model=self.model,
+                    contents=prompt,
+                    config=config,
+                )
+
+            except errors.APIError as exc:
+
+                last_attempt = attempt == attempts - 1
+
+                if exc.code not in RETRYABLE_STATUS_CODES or last_attempt:
+                    raise
+
+                logger.warning(
+                    "Gemini error %s. Retry %d of %d",
+                    exc.code,
+                    attempt + 1,
+                    attempts - 1,
+                )
+
+                time.sleep(self.retry_delays[attempt])
 
     def generate(
         self,
@@ -179,9 +216,8 @@ Return a JSON object with:
 
         # 6. Generate answer using Gemini.
         try:
-            response = self.client.models.generate_content(
-                model=self.model,
-                contents=prompt,
+            response = self._generate_with_retry(
+                prompt=prompt,
                 config={
                     "response_mime_type": "application/json",
                     "response_schema": {

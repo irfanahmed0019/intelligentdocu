@@ -47,13 +47,13 @@ What exists today, stage by stage:
 | Stage | In the code today | Not in the code |
 |---|---|---|
 | Input validation | Pydantic limits (question 1 to 4000 characters), upload checks | |
-| Rewrite | Rewriter with history; empty rewrite falls back to the original question | A failed rewrite call is not caught, so the request fails (HTTP 502) |
+| Rewrite | Rewriter with history; an empty or failed rewrite falls back to the original question | |
 | Retrieval | Dense top-5 with exact FAISS search; BM25 exists only for evaluation | Score cutoff, hybrid search, reranking |
-| Relevance gate | Gemini is told to set `answered` to false when evidence is missing; no chunks means no Gemini call | A similarity threshold. Today relevance is judged only by Gemini |
+| Relevance gate | Gemini is told to set `answered` to false when evidence is missing; no chunks means no Gemini call | A similarity threshold. In the recorded evaluation the top scores overlap (answerable queries 0.44 to 0.67, unanswerable 0.43 and 0.45, from `evaluation/retrieval_results.json`), so no cutoff separates them and none was added |
 | Structured output | Gemini is called with a JSON response schema (`answered`, `answer`, `source_ids`); the code checks fields and types | Retry on malformed output. A bad response raises an error |
 | Citation check | Source IDs are checked against the chunks actually supplied; an invented ID is dropped; an answer with no valid ID becomes unanswered; unanswered results carry no sources | Check that the cited passage really supports each sentence |
 | Prompt-injection | Prompt says document text is untrusted data | Any filter on the documents themselves |
-| External API failures | Voyage client retries up to 3 times with a 90 s timeout; Gemini 429 and 5xx raise `GeminiServiceUnavailable` | A handler that turns it into HTTP 503, any retry or timeout setting for Gemini, caching |
+| External API failures | Voyage client retries up to 3 times with a 90 s timeout; Gemini 429 and 5xx are retried (3 attempts in all) and then returned as HTTP 503 with `Retry-After` | A timeout setting for Gemini, retries for the rewriter, caching |
 | Determinism | Exact search; no randomness in retrieval | A fixed low temperature (the code does not set one) |
 
 ## 4. Validating accuracy and reliability
@@ -95,4 +95,4 @@ Remaining risk: a model can set `answered: true` and cite a real but irrelevant 
 | Local embedding model | No API limits or key | Hosting, memory, setup |
 | Flat exact index | Exact results, no tuning | Slower on very large collections |
 
-For a small internal corpus like this project's, the cheap, high-value steps are the ones already in place plus three changes: catch a failed rewrite, map Gemini failures to HTTP 503, and add a tuned similarity cutoff. Reranking and a second-model checker are worth adding only if measurements on a larger labelled set show the simpler pipeline is not enough.
+For a small internal corpus like this project's, the cheap, high-value steps are the ones already in place. A tuned similarity cutoff is the next one to try, but it needs a larger labelled set first, because the scores of answerable and unanswerable questions overlapped in the 10-query run. Reranking and a second-model checker are worth adding only if measurements on a larger labelled set show the simpler pipeline is not enough.

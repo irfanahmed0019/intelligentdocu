@@ -97,10 +97,20 @@ class RAGPipeline:
         history = active_memory.format_history()
 
         # 2. Rewrite follow-up questions.
-        search_query = self.query_rewriter.rewrite(
-            query=question,
-            conversation_history=history,
-        )
+        try:
+            search_query = self.query_rewriter.rewrite(
+                query=question,
+                conversation_history=history,
+            )
+
+        except Exception:
+            # A failed rewrite should not stop the answer: search with
+            # the user's own words instead.
+            logger.warning(
+                "Query rewriting failed. Using the original question.",
+                exc_info=True,
+            )
+            search_query = question.strip()
 
         if not search_query or not search_query.strip():
             search_query = question.strip()

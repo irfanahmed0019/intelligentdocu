@@ -229,6 +229,14 @@ def ask_question(
             detail=str(exc),
         ) from exc
 
+    except GeminiServiceUnavailable as exc:
+
+        raise HTTPException(
+            status_code=503,
+            detail=str(exc),
+            headers={"Retry-After": "30"},
+        ) from exc
+
     except Exception as exc:
 
         logger.exception("Question answering failed")

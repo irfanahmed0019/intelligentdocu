@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 
 logger = logging.getLogger(__name__)
 
+# read VOYAGE_API_KEY from a local .env file if there is one
 load_dotenv()
 
 
@@ -20,6 +21,7 @@ class Embedder:
 
     def __init__(self, model: str = "voyage-4-lite", max_retries: int = 3, timeout: int = 90, client=None):
         if client is None:
+            # the key comes from the environment, never from code
             api_key = os.getenv("VOYAGE_API_KEY")
             if not api_key:
                 raise ValueError("VOYAGE_API_KEY not found. Check your .env file.")
@@ -27,12 +29,14 @@ class Embedder:
 
         self.client = client
         self.model = model
+        # remembers vectors of questions already asked
         self._query_cache: dict[str, list[float]] = {}
         logger.info("Voyage embedder initialized | Model: %s", self.model)
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
         if not texts:
             return []
+        # Voyage rejects empty strings, so fail early
         if any(not text.strip() for text in texts):
             raise ValueError("Document texts cannot contain empty strings.")
 
@@ -47,10 +51,12 @@ class Embedder:
 
     def prefetch_queries(self, queries: list[str]) -> None:
         """Embed many queries in ONE request (saves free-tier requests)."""
+        # drop duplicates and cached queries
         pending = [q for q in dict.fromkeys(queries) if q not in self._query_cache]
         if not pending:
             return
         result = self.client.embed(texts=pending, model=self.model, input_type="query")
+        # store each new vector in the cache
         for query, vector in zip(pending, result.embeddings):
             self._query_cache[query] = vector
 
@@ -58,6 +64,7 @@ class Embedder:
         if not query or not query.strip():
             raise ValueError("Query cannot be empty")
         if query in self._query_cache:
+            # cache hit, no API call needed
             return self._query_cache[query]
         result = self.client.embed(texts=[query], model=self.model, input_type="query")
         return result.embeddings[0]

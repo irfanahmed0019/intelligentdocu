@@ -22,7 +22,7 @@ UPLOAD_TIMEOUT = int(os.getenv("INTELLIGENTDOCU_UPLOAD_TIMEOUT", "900"))
 
 st.set_page_config(
     page_title="IntelligentDocu",
-    page_icon="📚",
+    page_icon="I",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -238,7 +238,7 @@ def render_chat() -> None:
                         page = source.get("page_number")
                         if page is not None:
                             label += f" · Page {page}"
-                        st.caption(f"📄 {label}")
+                        st.caption(label)
                 if msg.get("retrieval_query"):
                     with st.expander("Retrieval query"):
                         st.code(msg["retrieval_query"])
@@ -246,7 +246,7 @@ def render_chat() -> None:
 
 # Sidebar
 with st.sidebar:
-    st.markdown("## 📚 IntelligentDocu")
+    st.markdown("## IntelligentDocu")
     st.caption("AI document Q&A with retrieval-augmented generation")
     st.divider()
 
@@ -261,7 +261,7 @@ with st.sidebar:
     st.session_state.page = selected
 
     st.divider()
-    if st.button("＋ New conversation", use_container_width=True):
+    if st.button("+ New conversation", use_container_width=True):
         st.session_state.messages = []
         st.session_state.session_id = str(uuid.uuid4())
         activity("Started a new conversation")
@@ -312,7 +312,7 @@ elif st.session_state.page == "Ask documents":
 
     with chat_col:
         with st.container(border=True):
-            st.markdown("### ✨ DOCUMENT ASSISTANT")
+            st.markdown("### DOCUMENT ASSISTANT")
             st.caption(f"Conversation ID: {st.session_state.session_id[:8]}…")
             chat_box = st.container(height=480)
             with chat_box:
@@ -342,7 +342,7 @@ elif st.session_state.page == "Ask documents":
 
     with side_col:
         with st.container(border=True):
-            st.markdown("### 📁 Document library")
+            st.markdown("### Document library")
             st.caption("PDF and TXT · Multiple files supported")
             uploaded = st.file_uploader(
                 "Choose documents",
@@ -353,7 +353,7 @@ elif st.session_state.page == "Ask documents":
             if uploaded:
                 st.caption(f"{len(uploaded)} file(s) selected")
                 for item in uploaded:
-                    st.write(f"📄 {item.name} · {item.size:,} bytes")
+                    st.write(f"{item.name} · {item.size:,} bytes")
 
                 if st.button("Upload and index", type="primary", use_container_width=True):
                     files = [
@@ -373,7 +373,7 @@ elif st.session_state.page == "Ask documents":
                         st.error(str(exc))
 
         with st.container(border=True):
-            st.markdown("### 🧠 Answer details")
+            st.markdown("### Answer details")
             last_answer = next(
                 (m for m in reversed(st.session_state.messages) if m["role"] == "assistant"),
                 None,
@@ -388,10 +388,10 @@ elif st.session_state.page == "Ask documents":
                 st.caption("Ask a question to see its source information.")
 
         with st.container(border=True):
-            st.markdown("### 🕒 Recent activity")
+            st.markdown("### Recent activity")
             if st.session_state.activity:
                 for entry in st.session_state.activity:
-                    st.write(f"✓ {entry}")
+                    st.write(f"- {entry}")
             else:
                 st.caption("No activity yet.")
 

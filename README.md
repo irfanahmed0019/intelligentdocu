@@ -1,62 +1,205 @@
 # IntelligentDocu
 
-Ask questions about your own PDF and TXT documents and get answers with citations
-(file name and page). Retrieval is hybrid-ready (dense Voyage embeddings + FAISS, BM25
-baseline). Answers come from Google Gemini and are restricted to the retrieved text.
+A document-based question-answering system built with **Retrieval-Augmented Generation (RAG)**.
+
+Upload PDF or TXT documents, ask questions about their content, and get answers with source references.
 
 ## Features
-- Upload PDF/TXT (max 20 MB each, duplicate file names or identical content rejected with HTTP 409)
-- Page-aware chunking (500 words, 100 overlap)
-- Dense retrieval (Voyage `voyage-4-lite`, FAISS) and a BM25 baseline
-- Conversation memory per `session_id` with follow-up question rewriting
-- Answers cite sources `[S1]`, abstain when the documents do not contain the answer
-- Conflicting sources are reported side by side instead of silently picking one
-- Streamlit UI and FastAPI backend, offline test suite (no keys needed)
 
-## Quick start
+- Upload multiple PDF and TXT files.
+- Extract text and split it into searchable chunks.
+- Generate embeddings using Voyage AI.
+- Store document vectors using FAISS.
+- Retrieve information using dense search or BM25.
+- Generate context-based answers using Google Gemini.
+- Display source filenames and page references.
+- Support follow-up questions through conversation sessions.
+- Handle unanswered questions and conflicting information.
+- Provide a Streamlit interface and FastAPI backend.
+
+## Tech Stack
+
+| Component | Technology |
+|---|---|
+| Language | Python |
+| Backend | FastAPI |
+| Frontend | Streamlit |
+| Embeddings | Voyage AI (`voyage-4-lite`) |
+| Vector Search | FAISS |
+| Keyword Search | BM25 |
+| LLM | Google Gemini |
+| PDF Processing | PyMuPDF |
+
+## How It Works
+
+1. Upload PDF or TXT documents.
+2. Extract their text.
+3. Split text into 500-word chunks with 100-word overlap.
+4. Generate embeddings for each chunk.
+5. Store embeddings in FAISS.
+6. Retrieve relevant chunks when a question is asked.
+7. Send the retrieved context to Gemini.
+8. Return an answer with source references.
+
+## Project Structure
+
+```text
+IntelligentDocu/
+├── app/
+│   ├── api/
+│   ├── generation/
+│   ├── ingestion/
+│   ├── retrieval/
+│   └── rag_pipeline.py
+├── frontend/
+├── evaluation/
+├── tests/
+├── sample_docs/
+├── docs/
+├── demo/
+├── requirements.txt
+└── README.md
+```
+
+## Installation
+
+### 1. Clone the repository
+
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt -r frontend/requirements.txt
-cp .env.example .env        # add your own keys (.env.example is a hidden dotfile: use `ls -a`; it holds two placeholder lines)
-uvicorn app.api.main:app --port 8000
-# second terminal
+git clone https://github.com/irfanahmed0019/intelligentdocu.git
+cd intelligentdocu
+```
+
+### 2. Create and activate a virtual environment
+
+```bash
+python -m venv venv
+source venv/bin/activate
+```
+
+For Windows:
+
+```powershell
+venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure API keys
+
+Create a `.env` file using `.env.example`.
+
+```env
+VOYAGE_API_KEY=your_voyage_api_key
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+Keep your actual `.env` file private. Never commit API keys to GitHub.
+
+## Running the Application
+
+Start the FastAPI backend:
+
+```bash
+uvicorn app.api.main:app --host 127.0.0.1 --port 8000
+```
+
+Open another terminal and start the Streamlit frontend:
+
+```bash
 streamlit run frontend/app.py
 ```
-The `sample_docs/` folder is complete in a clean clone: 4 txt files and 3 small plain-text-structure PDFs (no generation step needed). `python sample_docs/make_sample_pdfs.py` only regenerates the PDFs. Try the neutral files in `sample_docs/` (upload them in the UI). Or index from the
-command line: `python -m app.retrieval.index_documents sample_docs` (about 45 s on a free Voyage key).
 
-## API
-| Route | Purpose |
-|---|---|
-| GET /health | status and number of indexed chunks |
-| GET /documents | indexed documents |
-| POST /upload | multipart field `files` |
-| POST /ask | `{question, session_id}` -> answer, sources, retrieval_query |
-| DELETE /session/{id} | clear conversation memory |
+Open the local URL displayed by Streamlit.
 
-Errors: 503 + `Retry-After` when Gemini is unavailable or the Voyage rate limit is hit;
-never a stack trace.
+API documentation:
 
-## Tests
+`http://127.0.0.1:8000/docs`
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Check backend status |
+| GET | `/documents` | List uploaded documents |
+| POST | `/upload` | Upload documents |
+| POST | `/ask` | Ask a question |
+| DELETE | `/session/{session_id}` | Clear a conversation session |
+
+## Testing
+
+Run the test suite:
+
 ```bash
-pip install -r requirements-dev.txt
-pytest                      # offline, uses fakes, no keys
-python -m evaluation.compare_retrievers   # BM25 only, no keys
+pytest
 ```
-Live provider tests live in `tests/live/` and skip without keys.
 
-## Docs
-- docs/ARCHITECTURE.md  - diagram and data flow
-- docs/TECHNICAL_DECISIONS.md - chunking, embeddings, failure causes, hallucination control
-- docs/EVALUATION_REPORT.md - measured results and honest limits
-- docs/TROUBLESHOOTING.md
-- docs/REQUIREMENTS_MAPPING.md - the 8 deliverables mapped to artifacts and verification status
-- docs/DEMO.md - demonstration: live transcript, offline demo, how to run
+Compare dense retrieval and BM25:
 
-## Notes
-- `data/documents/` and `data/index/` are created on first use (empty folders are not stored in the repo).
-- A real-provider browser run (upload, indexing, cited answers, abstentions) was recorded on 30 Nov 2026; see docs/DEMO.md.
-- `python demo/offline_demo_server.py` runs the API with a MOCK embedder and extractive generator (no keys, no network) so the UI can be shown offline. Its answers are labelled and are not Gemini output. What was tested with real providers is in docs/EVALUATION_REPORT.md.
+```bash
+python -m evaluation.compare_retrievers
+```
 
-## Privacy
-No documents, indexes or keys are shipped. Your uploads stay in `data/` (git-ignored).
+Current offline test results:
+
+- **50 tests passed**
+- **2 live provider tests skipped** (require API keys)
+
+## Evaluation Results
+
+The retrieval evaluation used 17 queries across a small sample corpus containing 12 chunks.
+
+| Metric | Dense Retrieval | BM25 |
+|---|---:|---:|
+| Hit@5 | 1.00 | 1.00 |
+| MRR@5 | 1.00 | 1.00 |
+
+These results show that both retrieval methods worked on the test set. The corpus is too small to conclude that one method performs better.
+
+Generated answers were also manually checked against their source passages.
+
+See [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md) for the full results and limitations.
+
+## Limitations
+
+- Uses fixed-size chunking rather than semantic chunking.
+- Scanned PDFs requiring OCR are not supported.
+- Retrieval evaluation uses a small document collection.
+- Similarity scores alone cannot reliably identify unanswerable questions.
+- Answer quality and source support have been manually evaluated on a limited sample.
+- External API availability and rate limits can affect the application.
+- Large-scale performance and concurrent usage have not been evaluated.
+
+## Future Improvements
+
+- Implement semantic chunking.
+- Combine dense retrieval and BM25 using hybrid search.
+- Add a reranking model.
+- Improve unanswerable-question detection.
+- Add OCR support for scanned documents.
+- Expand evaluation using larger datasets.
+- Add persistent conversation storage.
+- Improve performance and deployment support.
+
+## Documentation
+
+More technical details are available in the `docs/` directory:
+
+- `ARCHITECTURE.md` - System architecture and workflow.
+- `TECHNICAL_DECISIONS.md` - Engineering decisions and reasoning.
+- `EVALUATION_REPORT.md` - Evaluation results and limitations.
+- `REQUIREMENTS_MAPPING.md` - Assessment requirement mapping.
+- `DEMO.md` - Demonstration instructions.
+- `TROUBLESHOOTING.md` - Common issues and solutions.
+
+## Project Note
+
+This project was developed within a short **2–3 day assessment timeline**. I focused on building a functional end-to-end application, testing its main workflows, and documenting the important technical decisions.
+
+There are areas that can be improved, but I did my best to deliver a working implementation within the available time.
+
+**IntelligentDocu is an assessment project and is not intended to be a production-ready platform yet.**

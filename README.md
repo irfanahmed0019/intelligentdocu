@@ -4,6 +4,8 @@ IntelligentDocu is a document question-answering app built with Retrieval-Augmen
 
 ![System architecture](docs/assets/intelligentdocu-architecture.png)
 
+The diagram above is the system blueprint. [Click here to open it full size](docs/assets/intelligentdocu-architecture.png).
+
 ## What it does
 
 - Accepts multiple PDF and TXT files.
@@ -143,12 +145,14 @@ The recorded offline run had **2 passing tests** and **1 test skipped**, because
 
 ## Documentation
 
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): system diagram and request flows
-- [`docs/TECHNICAL_DECISIONS.md`](docs/TECHNICAL_DECISIONS.md): implementation choices and trade-offs
-- [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md): retrieval and answer checks
-- [`docs/REQUIREMENTS_MAPPING.md`](docs/REQUIREMENTS_MAPPING.md): assessment requirements and evidence
-- [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md): common errors
-- [`docs/DEMO.md`](docs/DEMO.md): demo scenarios and run instructions
+Each document is linked below, with the short version of what it says.
+
+- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the full pipeline.** Ingestion: PDF/TXT upload, text extraction with page numbers kept, 500-word chunks with a 100-word overlap, Voyage embeddings, FAISS index. Question path: follow-up rewriting, retrieval, Gemini answer restricted to the retrieved text, source-ID validation.
+- **[docs/TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md): why it is built this way.** Fixed-size chunks for predictable retrieval, `voyage-4-lite` and a flat FAISS index sized for a free-tier corpus, BM25 kept as an evaluation-only baseline, prompt rules that answer only from retrieved context and allow abstention.
+- **[docs/EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md): the measured results.** 10 queries (8 answerable, 2 unanswerable) over the sample documents. Dense retrieval Hit@5 1.00 and MRR@5 1.00; BM25 baseline Hit@5 0.75 and MRR@5 0.69. Answer checks were manual, with no automated faithfulness score.
+- **[docs/REQUIREMENTS_MAPPING.md](docs/REQUIREMENTS_MAPPING.md): requirement by requirement.** Every functional, technical and deliverable requirement with its evidence. The main items pass; unsupported-answer prevention is the one partial area, and the file says why.
+- **[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): when something breaks.** Missing keys, provider rate limits, slow uploads, empty answers, port conflicts: symptom, cause, fix.
+- **[docs/DEMO.md](docs/DEMO.md): see it run.** The demo scenarios (direct question, follow-up question, unanswerable question, conflicting documents, prompt-injection test) and the steps to repeat them.
 
 ## Known limits
 

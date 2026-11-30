@@ -36,7 +36,7 @@ It is not combined with FAISS in the live question-answering pipeline. On the sm
 
 A follow-up such as "What about the warranty?" is hard to retrieve without the previous topic. The query rewriter uses recent conversation history to turn it into a standalone search query.
 
-If rewriting fails or returns no text, the original question is used. This keeps a temporary rewriting failure from stopping the whole question-answering request.
+If the rewriter returns an empty string, the pipeline uses the original question. If the Gemini call itself fails, the error is not caught in the rewriter or the pipeline, and `/ask` returns HTTP 502. A fallback to the original question on a failed call is a sensible improvement, but it is not in the code today. A conversation with no history skips rewriting.
 
 ## 6. Grounded generation and citation checks
 
@@ -48,7 +48,7 @@ This reduces unsupported citations and gives the model a clear abstention rule. 
 
 ## 7. Duplicate and conflicting documents
 
-Uploads are checked for duplicate filenames and duplicate content. A duplicate upload is rejected with HTTP 409.
+Uploads are checked by filename only. A file whose name is already indexed, already on disk, or repeated in the same request is rejected with HTTP 409. The same content under a different filename is not detected and would be indexed twice.
 
 Different files can still contain conflicting facts. The generator prompt tells Gemini to report conflicts rather than silently choose one version. In the live library-rules test, the response included both the 2023 and 2024 values with references to both files.
 

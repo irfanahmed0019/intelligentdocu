@@ -32,7 +32,7 @@ Status meanings:
 | Modular RAG pipeline | Separate ingestion, retrieval, generation, and API modules |
 | Preprocessing and chunking | PDF/TXT loaders and fixed word-window chunker |
 | Structured responses | Pydantic API schemas and structured Gemini JSON |
-| Exception handling | Input validation, provider retries, and mapped HTTP errors |
+| Exception handling | Input validation, Voyage client retries, and mapped HTTP errors (see `ARCHITECTURE.md`, error handling) |
 | API or user interface | FastAPI and Streamlit |
 
 ## Reasoning questions
@@ -41,7 +41,7 @@ Status meanings:
 |---|---|
 | Why this chunking strategy? | `TECHNICAL_DECISIONS.md`, section 1 |
 | Why this embedding model? | `TECHNICAL_DECISIONS.md`, section 2 |
-| How is relevance determined? | `TECHNICAL_DECISIONS.md`, section 3; normalized-vector similarity |
+| How is relevance determined? | `TECHNICAL_DECISIONS.md`, section 3 and 8. Top-5 cosine rank, no score cutoff; Gemini judges sufficiency; evaluation labels are by hand |
 | What causes incorrect retrieval? | `TECHNICAL_DECISIONS.md`, section 8 |
 | How are hallucinations reduced? | `TECHNICAL_DECISIONS.md`, section 6 |
 | What alternative retrieval method was compared? | BM25 baseline; `EVALUATION_REPORT.md`, section 2 |
@@ -57,7 +57,7 @@ The dense-vs-BM25 comparison is indicative only: on the small evaluation corpus,
 | Retrieval quality | Hit@5 and MRR@5 for dense retrieval and BM25 |
 | Answer support | Manual source check of the evaluation answers |
 | Unavailable-answer behaviour | Two live abstentions with no sources |
-| Three failure or edge cases | Rate limit, duplicates, cleared session, invalid inputs, and provider errors |
+| Three failure or edge cases | Provider rate limit, same-filename upload, cleared session, invalid inputs, and provider errors; the offline tests in `tests/` cover the upload, API, vector store and generator-validation cases |
 | Explain retrieval improvements | `TECHNICAL_DECISIONS.md` and `EVALUATION_REPORT.md` |
 
 ## Expected deliverables
@@ -72,6 +72,15 @@ The dense-vs-BM25 comparison is indicative only: on the small evaluation corpus,
 | Evaluation report | `docs/EVALUATION_REPORT.md` |
 | Technical decisions | `docs/TECHNICAL_DECISIONS.md` |
 | Demonstration instructions | `docs/DEMO.md`; recorded browser demonstrations are described there |
+
+## Common submission items
+
+| Item | Where |
+|---|---|
+| Mandatory reasoning challenge | `RELIABILITY_ANALYSIS.md` |
+| AI tool disclosure | `AI_DISCLOSURE.md` (partial: the author's own tool list for the original code is not recorded) |
+| Testing with failure and edge cases | `tests/` (52 offline tests) |
+| Limitations | README and `EVALUATION_REPORT.md`, section 5 |
 
 ## Remaining limitations
 

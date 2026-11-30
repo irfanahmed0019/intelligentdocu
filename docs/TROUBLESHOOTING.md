@@ -4,10 +4,10 @@
 |---|---|---|
 | `GEMINI_API_KEY` missing | `.env` is absent or the variable is empty | Copy `.env.example` to `.env`, add the key, then restart the API |
 | `VOYAGE_API_KEY` missing | `.env` is absent or the variable is empty | Add the Voyage key to `.env` and restart |
-| HTTP 503 from `/ask` | Gemini is temporarily unavailable or rate-limited | Wait for the `Retry-After` interval, then retry |
-| Embedding rate-limit message | Voyage free tier was observed at 3 requests per minute | Wait about 60 seconds before asking again |
+| HTTP 502 from `/ask` | Gemini or Voyage failed, rate-limited, or returned an unusable response (the API does not separate these cases; the server log has the cause) | Check the uvicorn log, wait a minute, then retry |
+| Question or upload fails with HTTP 502 soon after indexing | Voyage free tier was observed at 3 requests per minute, and the question embedding counts as a request | Wait about 60 seconds and try again |
 | Upload takes a while | Embedding requests are deliberately paced for the tested free tier | Let indexing finish; do not refresh during the upload |
-| HTTP 409 during upload | Filename or file content has already been indexed | Check the document library and `data/documents/`; remove the old upload through the supported workflow before retrying |
+| HTTP 409 during upload | That filename is already indexed or on disk (content is not compared) | Check the document library and `data/documents/`; remove the old upload through the supported workflow before retrying |
 | HTTP 400/413 during upload | Unsupported file, empty file, invalid PDF, or file over 20 MB | Use a non-empty PDF/TXT file under the size limit |
 | No documents appear | No files have been uploaded or indexed | Upload PDF/TXT files and check `GET /documents` |
 | Answers say no information was found | The index is empty or retrieved context does not support the question | Confirm documents were indexed and ask a question covered by them |

@@ -44,7 +44,7 @@ The API currently accepts up to 10 files per request and limits each file to 20 
 
 1. The frontend sends a question and optional session ID to `POST /ask`.
 2. FastAPI gets or creates the session's conversation memory.
-3. The query rewriter uses recent turns to resolve follow-up references. If rewriting fails, the original question is used.
+3. The query rewriter uses recent turns to resolve follow-up references. A first question with no history skips rewriting. An empty rewrite falls back to the original question; a failed Gemini call is not caught and ends the request with an error.
 4. Voyage AI embeds the search query.
 5. The FAISS retriever returns up to five chunks.
 6. The generator builds a prompt from those chunks and asks Gemini for structured JSON.
@@ -65,8 +65,21 @@ Conversation memory stores up to five question-and-answer turns for each session
 
 ## Error handling
 
-The API maps invalid input to client errors, provider rate limits and temporary Gemini failures to HTTP 503 responses, and unexpected question-processing failures to an API error response. Gemini retries transient 429 and 5xx errors with backoff. Query-rewrite failure falls back to the original question.
+| Situation | What the code does |
+|---|---|
+| Bad upload (type, size, empty, fake PDF, non-UTF-8 TXT, bad filename) | HTTP 400, 413 or 409; partial files are removed |
+| No readable text or no chunks | HTTP 422 on upload |
+| Empty question or invalid input in the pipeline | HTTP 422 on `/ask` |
+| Missing `VOYAGE_API_KEY` or `GEMINI_API_KEY` | `ValueError` when the pipeline starts, so the API does not start |
+| Gemini rate limit or 5xx | The generator raises `GeminiServiceUnavailable`, but `/ask` has no handler for it, so the client sees HTTP 502 |
+| Voyage failure (including rate limits) | The Voyage client retries up to 3 times with a 90 s timeout; if it still fails, upload or ask returns HTTP 502 |
+| Query rewrite call fails | Not caught; HTTP 502 |
+| Gemini returns empty text, invalid JSON, wrong fields or types | `RuntimeError`, HTTP 502 |
+| Gemini cites an ID that was not supplied | The ID is dropped; with no valid ID left, the answer becomes unanswered |
+| Retrieval returns no chunks | Unanswered response without calling Gemini |
+
+There is no application-level retry or backoff around Gemini.
 
 ## Limits
 
-The current implementation uses fixed word windows, has no dedicated reranker, and has only been evaluated on a small corpus. Real scanned-PDF OCR, large-corpus retrieval, concurrency, and latency under load have not been established by the recorded evaluation.
+The current implementation uses fixed word windows, has no dedicated reranker, and has only been evaluated on a small corpus. PDF pages with fewer than 30 characters of text are sent to PyMuPDF's OCR (`get_textpage_ocr`), which needs Tesseract installed on the machine. The Dockerfile does not install it, and OCR has not been validated on real scanned documents. If OCR raises an error it is logged and the page keeps whatever text it had; a page with no text and no images or drawings is skipped. Large-corpus retrieval, concurrency, and latency under load have not been established by the recorded evaluation.

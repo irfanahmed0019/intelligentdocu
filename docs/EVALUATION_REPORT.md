@@ -35,7 +35,7 @@ Answers were reviewed manually against the cited pages. This is not an automated
 
 ## 4. Tests
 
-The recorded offline run had 2 passing tests and 1 skipped test (the retrieval test needs a Voyage API key and a locally built index). Three more scripts under `tests/` (`test_generation.py`, `test_query_rewriter.py`, `test_rag_pipeline.py`) are manual end-to-end checks that run with real keys.
+The offline suite now has 52 passing tests and 1 skipped test (run locally on Python 3 with `pytest`; CI runs the same command). It covers the chunker, loaders, FAISS store, BM25, conversation memory, the generator's response and citation validation (with a fake Gemini client), and every API route including the failure statuses. The skipped test needs a Voyage key and a built index. Three scripts under `tests/` (`test_generation.py`, `test_query_rewriter.py`, `test_rag_pipeline.py`) are manual end-to-end checks that need real keys and are not collected by pytest. These tests check code behaviour, not answer quality; quality is covered by sections 2 and 3.
 
 ## 5. Limitations
 

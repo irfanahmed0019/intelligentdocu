@@ -119,7 +119,7 @@ Open the local address printed by Streamlit. FastAPI's interactive API page is a
 | `POST` | `/ask` | Ask a question |
 | `DELETE` | `/session/{session_id}` | Clear a conversation session |
 
-Uploads are limited to 10 files per request and 20 MB per file. Only PDF and TXT files are accepted. Duplicate filenames and duplicate file content are rejected.
+Uploads are limited to 10 files per request and 20 MB per file. Only PDF and TXT files are accepted. A filename that is already indexed is rejected with HTTP 409 (content is not compared).
 
 ## Tests and evaluation
 
@@ -141,7 +141,7 @@ Run the dense-retrieval evaluation with a Voyage key:
 python -m evaluation.run_evaluation
 ```
 
-The recorded offline run had **2 passing tests** and **1 test skipped**, because it needs a Voyage API key and a locally built index. Three more scripts under `tests/` run manual end-to-end checks with real keys. The retrieval evaluation and its limits are in [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md).
+The offline suite has **52 passing tests** and **1 skipped** (it needs a Voyage API key and a built index). It runs without any keys and covers the chunker, loaders, FAISS store, BM25, generator validation and all API routes, including failure cases. Three more scripts under `tests/` are manual end-to-end checks that need real keys. The retrieval evaluation and its limits are in [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md).
 
 ## Documentation
 
@@ -151,6 +151,8 @@ Each document is linked below, with the short version of what it says.
 - **[docs/TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md): why it is built this way.** Fixed-size chunks for predictable retrieval, `voyage-4-lite` and a flat FAISS index sized for a free-tier corpus, BM25 kept as an evaluation-only baseline, prompt rules that answer only from retrieved context and allow abstention.
 - **[docs/EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md): the measured results.** 10 queries (8 answerable, 2 unanswerable) over the sample documents. Dense retrieval Hit@5 1.00 and MRR@5 1.00; BM25 baseline Hit@5 0.75 and MRR@5 0.69. Answer checks were manual, with no automated faithfulness score.
 - **[docs/REQUIREMENTS_MAPPING.md](docs/REQUIREMENTS_MAPPING.md): requirement by requirement.** Every functional, technical and deliverable requirement with its evidence. The main items pass; unsupported-answer prevention is the one partial area, and the file says why.
+- **[docs/RELIABILITY_ANALYSIS.md](docs/RELIABILITY_ANALYSIS.md): the reliability challenge.** Root causes of wrong answers, bad retrieval, bad output formats, API failures and inconsistent results; how to debug them; a proposed pipeline; what the code already does and does not do.
+- **[docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md): AI tools used.**
 - **[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): when something breaks.** Missing keys, provider rate limits, slow uploads, empty answers, port conflicts: symptom, cause, fix.
 - **[docs/DEMO.md](docs/DEMO.md): see it run.** The demo scenarios (direct question, follow-up question, unanswerable question, conflicting documents, prompt-injection test) and the steps to repeat them.
 

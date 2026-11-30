@@ -37,7 +37,7 @@ Two live browser recordings exist. The video files are not included in this sour
 5. Wait for indexing to finish.
 6. Ask the questions in the table above.
 
-The tested Voyage free tier was limited to three requests per minute. The first question immediately after indexing may return a rate-limit response. Wait for the `Retry-After` period and try again.
+The tested Voyage free tier was limited to three requests per minute. The first question immediately after indexing may fail with an error response. Wait about a minute and try again.
 
 ## Offline UI demonstration
 

@@ -4,6 +4,7 @@ from app.ingestion.schemas import DocumentPage
 
 
 def load_txt(file_path: str | Path) -> list[DocumentPage]:
+    # turn the input into a Path object
     path = Path(file_path)
     if not path.exists():
         raise FileNotFoundError(f"File not found: {path}")

@@ -16,6 +16,7 @@ class BM25Retriever:
         if not chunks:
             raise ValueError("Cannot build BM25 index from empty chunks")
 
+        # split every chunk into lowercase words
         tokenized = [self._tokenize(chunk.text) for chunk in chunks]
 
         # Chunks with no usable tokens (for example image-only pages)
@@ -26,10 +27,12 @@ class BM25Retriever:
 
         self.chunks = [item[0] for item in valid]
         self.tokenized_chunks = [item[1] for item in valid]
+        # build the BM25 keyword index
         self.index = BM25Okapi(self.tokenized_chunks)
 
     @staticmethod
     def _tokenize(text: str) -> list[str]:
+        # letters and digits only, punctuation is dropped
         return re.findall(r"\b[a-z0-9]+\b", text.lower())
 
     def retrieve(self, query: str, top_k: int = 5) -> list[dict]:
@@ -38,11 +41,14 @@ class BM25Retriever:
         if top_k <= 0:
             raise ValueError("top_k must be positive")
 
+        # same tokenizing as the chunks
         tokens = self._tokenize(query)
         if not tokens:
             return []
 
+        # BM25 score for every chunk
         scores = self.index.get_scores(tokens)
+        # best score first
         ranked_indices = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
 
         results = []

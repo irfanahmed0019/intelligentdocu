@@ -24,7 +24,9 @@ class VectorStore:
         if dimension <= 0:
             raise ValueError("Dimension must be positive")
         self.dimension = dimension
+        # the FAISS index, exact inner-product search
         self.index = faiss.IndexFlatIP(dimension)
+        # chunk text and metadata, same order as the vectors
         self.chunks: list[DocumentChunk] = []
 
     def add(self, embeddings: list[list[float]], chunks: list[DocumentChunk]) -> None:
@@ -33,14 +35,18 @@ class VectorStore:
         if not embeddings:
             return
 
+        # FAISS needs float32 arrays
         vectors = np.asarray(embeddings, dtype=np.float32)
         if vectors.ndim != 2 or vectors.shape[1] != self.dimension:
             raise ValueError("Invalid embedding dimensions")
         if not np.isfinite(vectors).all():
             raise ValueError("Invalid embedding values")
 
+        # unit length, so inner product equals cosine similarity
         faiss.normalize_L2(vectors)
+        # put the vectors into FAISS
         self.index.add(vectors)
+        # keep the matching chunks in the same order
         self.chunks.extend(chunks)
 
     def search(self, query_embedding: list[float], top_k: int = 5) -> list[tuple[DocumentChunk, float]]:
@@ -57,6 +63,7 @@ class VectorStore:
             raise ValueError("Invalid query values")
         faiss.normalize_L2(query)
 
+        # ask FAISS for the nearest vectors
         scores, indices = self.index.search(query, min(top_k, self.index.ntotal))
 
         # FAISS returns index -1 for slots it could not fill, skip those.
@@ -70,6 +77,7 @@ class VectorStore:
     def save(self, directory: str | Path) -> None:
         directory = Path(directory)
         directory.mkdir(parents=True, exist_ok=True)
+        # save the vectors to disk
         faiss.write_index(self.index, str(directory / "index.faiss"))
 
         metadata = [
@@ -87,6 +95,7 @@ class VectorStore:
             for chunk in self.chunks
         ]
         metadata_path = directory / "metadata.json"
+        # save the chunk text next to the index
         metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
 
     @classmethod
@@ -97,6 +106,7 @@ class VectorStore:
         if not index_path.exists() or not metadata_path.exists():
             raise FileNotFoundError("FAISS index or metadata missing")
 
+        # load the saved vectors
         index = faiss.read_index(str(index_path))
         metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
 

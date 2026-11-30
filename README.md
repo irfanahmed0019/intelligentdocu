@@ -164,6 +164,6 @@ Scanned-PDF OCR has not been validated on real scanned documents. Large-corpus p
 
 ## Development Approach and AI Tool Disclosure
 
-I used ChatGPT as a step-by-step assistant. I gave it the context, it wrote the code, and I read each part, questioned it, suggested better methods and applied them. I chose chat over a tool that builds everything at once because I wanted to understand what I am building. The engineering decisions were mine. I tested the main paths and wrote down what is still open in [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md) and the limits above.
+I used ChatGPT step by step, in chat. I gave it the context and it suggested code one part at a time. I reviewed each part, questioned it, suggested better methods and decided what to keep. I chose this over a tool that builds everything at once because I wanted to understand what I am building. The engineering decisions were mine. I tested the main paths and wrote down what is still open in [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md) and the limits above.
 
 My main decisions here: 500-word chunks with 100 words of overlap so every chunk keeps its page for citations, Voyage embeddings in a flat FAISS index with BM25 kept as a separate baseline, and answers that must cite a source ID the code actually supplied, or the app says it cannot answer.

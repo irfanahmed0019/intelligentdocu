@@ -15,6 +15,7 @@ class ConversationMemory:
         if max_turns <= 0:
             raise ValueError("max_turns must be positive")
         self.max_turns = max_turns
+        # old turns fall out by themselves
         self.history = deque(maxlen=max_turns)
 
     def add_turn(self, question: str, answer: str) -> None:
@@ -22,10 +23,12 @@ class ConversationMemory:
             raise ValueError("Question cannot be empty")
         if not answer or not answer.strip():
             raise ValueError("Answer cannot be empty")
+        # save one question and answer pair
         self.history.append({"question": question.strip(), "answer": answer.strip()})
         logger.info("Conversation turn added")
 
     def get_history(self) -> list[dict]:
+        # copy, so callers cannot change our history
         return list(self.history)
 
     def clear(self) -> None:
@@ -34,6 +37,7 @@ class ConversationMemory:
 
     def format_history(self) -> str:
         if not self.history:
+            # first question of a session
             return "No previous conversation."
         return "\n\n".join(
             f"User: {turn['question']}\nAssistant: {turn['answer']}"

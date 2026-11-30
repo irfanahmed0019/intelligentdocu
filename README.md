@@ -1,10 +1,43 @@
 # IntelligentDocu
 
-IntelligentDocu is a document question-answering app built with Retrieval-Augmented Generation (RAG). Upload PDF or TXT files, ask questions about them, and get answers with references to the source file and page.
+![CI](https://github.com/irfanahmed0019/intelligentdocu/actions/workflows/ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+
+Ask questions about your PDF and TXT files and get answers that cite the file and page they came from. Built with FastAPI, FAISS, Voyage embeddings and Gemini.
+
+**Live app:** https://intelligentdocu.onrender.com (Streamlit interface)
+
+| | |
+|---|---|
+| **Retrieval check** | 10 test questions over the sample documents: Hit@5 1.00, MRR@5 1.00 (BM25 baseline: 0.75 and 0.69). The set is small, so read it as a sanity check, not a benchmark. |
+| **Tests** | 58 offline tests pass, 1 skipped (needs keys). No API key is needed to run them. CI runs them on every push. |
+| **Not done yet** | No automated answer-faithfulness score. Scanned-PDF OCR is not validated. No relevance cutoff: answerable and unanswerable questions scored too close to separate them. |
+
+## Screenshots
+
+These were taken from the running Streamlit app in offline demo mode (`python demo/offline_demo_server.py`), which replaces Voyage and Gemini with simple mocks so it runs without keys. The answer text is therefore a mock extract, labelled as such on screen. Real Gemini answers are not shown here.
+
+| Answer with a source | Question the documents cannot answer |
+|---|---|
+| ![Answer with file and page citation](docs/assets/screenshots/ask-answer.png) | ![The app says it could not confirm an answer](docs/assets/screenshots/ask-unanswerable.png) |
+
+![Saved retrieval evaluation in the app](docs/assets/screenshots/evaluation.png)
+
+## Architecture
 
 ![System architecture](docs/assets/intelligentdocu-architecture.png)
 
-The diagram above is the system blueprint. [Click here to open it full size](docs/assets/intelligentdocu-architecture.png).
+[Open the diagram full size](docs/assets/intelligentdocu-architecture.png), or read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Try it without API keys
+
+```bash
+pip install -r requirements.txt -r frontend/requirements.txt
+python demo/offline_demo_server.py        # API on port 8000, mock answers
+streamlit run frontend/app.py             # in a second terminal
+```
+
+Then upload the files in `sample_docs/` and ask a question. For real answers, follow [Setup](#setup).
 
 ## What it does
 
@@ -153,6 +186,7 @@ Each document is linked below, with the short version of what it says.
 - **[docs/REQUIREMENTS_MAPPING.md](docs/REQUIREMENTS_MAPPING.md): requirement by requirement.** Every functional, technical and deliverable requirement with its evidence. The main items pass; unsupported-answer prevention is the one partial area, and the file says why.
 - **[docs/RELIABILITY_ANALYSIS.md](docs/RELIABILITY_ANALYSIS.md): the reliability challenge.** Root causes of wrong answers, bad retrieval, bad output formats, API failures and inconsistent results; how to debug them; a proposed pipeline; what the code already does and does not do.
 - **[docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md): AI tools used.**
+- **[docs/FRONTEND.md](docs/FRONTEND.md): the Streamlit interface.** What each page does and how it talks to the API.
 - **[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): when something breaks.** Missing keys, provider rate limits, slow uploads, empty answers, port conflicts: symptom, cause, fix.
 - **[docs/DEMO.md](docs/DEMO.md): see it run.** The demo scenarios (direct question, follow-up question, unanswerable question, conflicting documents, prompt-injection test) and the steps to repeat them.
 

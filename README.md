@@ -55,6 +55,7 @@ Live provider tests live in `tests/live/` and skip without keys.
 
 ## Notes
 - `data/documents/` and `data/index/` are created on first use (empty folders are not stored in the repo).
+- A real-provider browser run (upload, indexing, cited answers, abstentions) was recorded on 30 Nov 2026; see docs/DEMO.md.
 - `python demo/offline_demo_server.py` runs the API with a MOCK embedder and extractive generator (no keys, no network) so the UI can be shown offline. Its answers are labelled and are not Gemini output. What was tested with real providers is in docs/EVALUATION_REPORT.md.
 
 ## Privacy

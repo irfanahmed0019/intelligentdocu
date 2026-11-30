@@ -1,10 +1,35 @@
 # Troubleshooting
-| Symptom | Cause | Fix |
+
+| Symptom | Likely cause | What to do |
 |---|---|---|
-| 503 "embedding service rate limit" | Voyage free tier 3 requests/min | wait 60 s; add a payment method to raise limits |
-| 503 from /ask, Retry-After | Gemini overloaded (503/429) | retry after the header value |
-| Upload slow (~45 s for 12 chunks) | deliberate pacing for free tier | lower EMBEDDING_DELAY only with a paid key |
-| 409 on upload | file name already indexed, or identical content already uploaded under another name | rename or remove from data/documents |
-| 400/422 on upload | file over 20 MB, empty, or wrong type | PDF/TXT only |
-| Empty answers "not found" | index empty | upload documents first (/health shows chunk count) |
-| UI cannot connect | API not running | start uvicorn; set INTELLIGENTDOCU_API if not 127.0.0.1:8000 |
+| `GEMINI_API_KEY` missing | `.env` is absent or the variable is empty | Copy `.env.example` to `.env`, add the key, then restart the API |
+| `VOYAGE_API_KEY` missing | `.env` is absent or the variable is empty | Add the Voyage key to `.env` and restart |
+| HTTP 503 from `/ask` | Gemini is temporarily unavailable or rate-limited | Wait for the `Retry-After` interval, then retry |
+| Embedding rate-limit message | Voyage free tier was observed at 3 requests per minute | Wait about 60 seconds before asking again |
+| Upload takes a while | Embedding requests are deliberately paced for the tested free tier | Let indexing finish; do not refresh during the upload |
+| HTTP 409 during upload | Filename or file content has already been indexed | Check the document library and `data/documents/`; remove the old upload through the supported workflow before retrying |
+| HTTP 400/413 during upload | Unsupported file, empty file, invalid PDF, or file over 20 MB | Use a non-empty PDF/TXT file under the size limit |
+| No documents appear | No files have been uploaded or indexed | Upload PDF/TXT files and check `GET /documents` |
+| Answers say no information was found | The index is empty or retrieved context does not support the question | Confirm documents were indexed and ask a question covered by them |
+| Streamlit cannot reach the API | FastAPI is not running or the API URL is wrong | Start Uvicorn and check the configured `INTELLIGENTDOCU_API` value |
+| Follow-up question loses context | The session was cleared or a new session ID was used | Continue with the same session; start a new conversation only when intended |
+
+## Useful checks
+
+Check backend health:
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+List indexed documents:
+
+```bash
+curl http://127.0.0.1:8000/documents
+```
+
+Open the API documentation:
+
+`http://127.0.0.1:8000/docs`
+
+Do not paste API keys into issue reports, screenshots, or terminal recordings.

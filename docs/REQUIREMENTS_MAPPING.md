@@ -1,72 +1,78 @@
-# Requirements mapping
+# Assessment requirements mapping
 
-Status words: **Verified** = run and observed, evidence type in brackets.
-**Implemented** = code exists and is unit-tested, not proven end to end with real providers.
-Evidence labels: LIVE = real Voyage/Gemini calls, BROWSER = real Chrome UI run,
-OFFLINE = automated tests with fakes, LOCAL = no-network check.
-Main live run: 2026-11-30. Offline suite: 50 passed, 2 live-only tests skipped.
+This file maps the IntelligentDocu assessment requirements to the implementation and the evidence recorded for the current project code.
+
+Status meanings:
+- **Pass:** the behaviour was run and observed or covered by the stated tests.
+- **Partial:** the implementation or experiment exists, but the evidence is not enough to make a strong claim.
 
 ## Functional requirements
 
-| # | Requirement | Where | Status |
-|---|---|---|---|
-| 1 | Upload multiple PDF and TXT documents | `POST /upload`, `frontend/app.py` | Verified [LIVE+BROWSER: 7 files in one upload, indexed in 46 s] |
-| 2 | Extract and preprocess content | `app/ingestion/pdf_loader.py`, `txt_loader.py` | Verified [LIVE for text PDFs/TXT; OCR path implemented, OFFLINE-tested with a stub, not exercised on real scans] |
-| 3 | Chunking strategy for semantic retrieval | `app/ingestion/chunker.py` (500 words, 100 overlap, source/page/word-range metadata) | Verified [OFFLINE + LIVE index] |
-| 4 | Embeddings in a vector database | `app/retrieval/embedder.py`, `vector_store.py` (Voyage voyage-4-lite, FAISS IndexFlatIP, persisted to `data/index/`) | Verified [LIVE: 12 chunks embedded and reloaded] |
-| 5 | Retrieve relevant chunks per query | `app/retrieval/retriever.py` | Verified [LIVE: Hit@5 1.00 over 15 answerable queries, small corpus] |
-| 6 | LLM answers from retrieved context | `app/generation/generator.py` (Gemini, JSON schema, citation validation) | Verified [LIVE: 17/17 queries answered or abstained correctly] |
-| 7 | Source references / citations | source IDs `[S1]` validated against retrieved chunks; shown in API and UI | Verified [LIVE+BROWSER: citations with file and page] |
-| 8 | Conversational context for follow-ups | `app/generation/conversation.py`, `query_rewriter.py`, per-session memory | Verified [LIVE+BROWSER: "What about the warranty?" resolved against history] |
-| 9 | Identify unanswerable questions | prompt rules + `answered=false` path | Verified [LIVE: 2/2 abstentions, plus browser case] |
-| 10 | Avoid unsupported answers | citations re-validated; an answer without a valid citation is treated as unanswered | Verified [LIVE abstentions + OFFLINE tests] |
+| Requirement | Implementation | Status and evidence |
+|---|---|---|
+| Upload multiple PDF and TXT files | `POST /upload`, `frontend/app.py` | Pass. Multiple PDF and TXT upload through the UI |
+| Extract and preprocess content | `app/ingestion/` | Pass for text PDFs and TXT. Real scanned-PDF OCR was not validated |
+| Chunk documents for retrieval | `app/ingestion/chunker.py` | Pass. 500-word windows, 100-word overlap, page/source metadata |
+| Generate embeddings and store vectors | `embedder.py`, `vector_store.py` | Pass. Live Voyage embeddings and FAISS index |
+| Retrieve relevant chunks | `retriever.py` | Pass on the 8 answerable evaluation queries; small corpus |
+| Generate answers from retrieved context | `generator.py` | Pass. Answers checked manually against the sources |
+| Provide source references | `generator.py`, API response, Streamlit UI | Pass. File and page citations were checked manually |
+| Maintain follow-up context | `conversation.py`, `query_rewriter.py` | Pass. Live follow-up and cleared-session behaviour tested |
+| Identify unanswerable questions | `generator.py` | Pass on the two live unanswerable queries; prompt-based |
+| Avoid unsupported answers | Prompt restrictions and citation validation | Partial. Prompt-injection case passed, but no automated faithfulness check and only a small sample was reviewed |
 
 ## Technical requirements
 
-Python backend (FastAPI) and Streamlit UI; Voyage embedding model; FAISS vector store;
-Gemini for generation; modular pipeline (`ingestion` / `retrieval` / `generation` / `api`);
-word-window chunking with overlap; structured JSON responses and typed errors throughout;
-functionality exposed through both the REST API and the UI. All verified by the offline
-suite plus the live run above.
+| Requirement | Implementation |
+|---|---|
+| Python backend | FastAPI |
+| Embedding model | Voyage `voyage-4-lite` |
+| Vector database | FAISS |
+| LLM | Google Gemini |
+| Modular RAG pipeline | Separate ingestion, retrieval, generation, and API modules |
+| Preprocessing and chunking | PDF/TXT loaders and fixed word-window chunker |
+| Structured responses | Pydantic API schemas and structured Gemini JSON |
+| Exception handling | Input validation, provider retries, and mapped HTTP errors |
+| API or user interface | FastAPI and Streamlit |
 
-## Reasoning and technical challenges
+## Reasoning questions
 
-| # | Question | Where answered |
-|---|---|---|
-| 1 | Why this chunking strategy | `docs/TECHNICAL_DECISIONS.md` decision 1 |
-| 2 | Why this embedding model | decision 2 |
-| 3 | How relevance of chunks is determined | cosine similarity over normalized embeddings, section in decision 3 |
-| 4 | Causes of incorrect retrieval | "Failure causes" section |
-| 5 | Reducing hallucinations | "Hallucination control" section + `app/generation/generator.py` |
-| 6 | Alternative retrieval approach compared | BM25 baseline, `evaluation/compare_retrievers.py`, results in `docs/EVALUATION_REPORT.md` |
-| 7 | Duplicate / conflicting documents | duplicates rejected by content hash (HTTP 409); conflicts surfaced side by side, verified live on the two library-rule files |
+| Assessment question | Where it is covered |
+|---|---|
+| Why this chunking strategy? | `TECHNICAL_DECISIONS.md`, section 1 |
+| Why this embedding model? | `TECHNICAL_DECISIONS.md`, section 2 |
+| How is relevance determined? | `TECHNICAL_DECISIONS.md`, section 3; normalized-vector similarity |
+| What causes incorrect retrieval? | `TECHNICAL_DECISIONS.md`, section 8 |
+| How are hallucinations reduced? | `TECHNICAL_DECISIONS.md`, section 6 |
+| What alternative retrieval method was compared? | BM25 baseline; `EVALUATION_REPORT.md`, section 2 |
+| How are duplicates and conflicts handled? | `TECHNICAL_DECISIONS.md`, section 7 |
+
+The dense-vs-BM25 comparison is indicative only: on the small evaluation corpus, dense retrieval scored Hit@5 1.00 and BM25 scored 0.75, but a corpus this small cannot rank the two methods in general.
 
 ## Evaluation requirements
 
-| Requirement | Where | Status |
-|---|---|---|
-| Retrieval quality on 10+ representative queries | 17 queries, `docs/EVALUATION_REPORT.md` section 1 | Verified [LIVE] |
-| Answers supported by retrieved sources | all 17 live answers hand-checked, section 2 | Verified [LIVE, manual] |
-| Behaviour when the answer is unavailable | section 3 | Verified [LIVE] |
-| At least three failure / edge cases | section 4 (rate limit, duplicate upload, cleared-memory follow-up, garbage input) | Verified [mix of LIVE and OFFLINE] |
-| How retrieval could be improved | section 6 | Documented |
+| Requirement | Evidence |
+|---|---|
+| At least 10 representative queries | 10 queries in `evaluation/queries.json` |
+| Retrieval quality | Hit@5 and MRR@5 for dense retrieval and BM25 |
+| Answer support | Manual source check of the evaluation answers |
+| Unavailable-answer behaviour | Two live abstentions with no sources |
+| Three failure or edge cases | Rate limit, duplicates, cleared session, invalid inputs, and provider errors |
+| Explain retrieval improvements | `TECHNICAL_DECISIONS.md` and `EVALUATION_REPORT.md` |
 
 ## Expected deliverables
 
-| # | Deliverable | Artifact | Status |
-|---|---|---|---|
-| 1 | Working RAG application | `app/`, `frontend/app.py` | Verified [LIVE+BROWSER 2026-11-30: upload -> index -> ask -> cited answers in one run] |
-| 2 | Source code, modular structure | `app/ingestion`, `app/retrieval`, `app/generation`, `app/api`, `evaluation/`, `tests/` | Verified |
-| 3 | README with setup and execution | `README.md` | Verified: fresh-venv install from pinned requirements, tests run |
-| 4 | Architecture diagram | `docs/ARCHITECTURE.md` (Mermaid, renders on GitHub) | Verified (rendered and inspected) |
-| 5 | Sample documents and test queries | `sample_docs/` (4 TXT + 3 PDFs, regenerable via `make_sample_pdfs.py`), `evaluation/queries.json` (17 queries) | Verified |
-| 6 | Evaluation report with limits | `docs/EVALUATION_REPORT.md` | Verified, with the stated small-corpus limit |
-| 7 | Technical decision document (3+ decisions) | `docs/TECHNICAL_DECISIONS.md` | Verified |
-| 8 | Demonstration of the working application | `docs/DEMO.md` + real-provider browser recording | Verified [BROWSER LIVE]: full upload-to-answer flow recorded 2026-11-30 |
+| Deliverable | Repository location |
+|---|---|
+| Working RAG application | `app/`, `frontend/` |
+| Modular source code | `app/ingestion/`, `app/retrieval/`, `app/generation/`, `app/api/` |
+| Setup instructions | `README.md` |
+| Architecture diagram | `docs/ARCHITECTURE.md` and its image asset |
+| Sample documents and queries | `sample_docs/`, `evaluation/queries.json` |
+| Evaluation report | `docs/EVALUATION_REPORT.md` |
+| Technical decisions | `docs/TECHNICAL_DECISIONS.md` |
+| Demonstration instructions | `docs/DEMO.md`; recorded browser demonstrations are described there |
 
-## Honest limits
+## Remaining limitations
 
-- Retrieval comparison cannot rank dense vs BM25 on a 12-chunk corpus (both score 1.00).
-- OCR path is implemented and unit-tested but not exercised on real scanned PDFs.
-- The first live browser run showed a real Voyage free-tier rate limit (503, handled
-  gracefully); that footage is kept as evidence of error handling.
+One area stays partial: unsupported-answer prevention has prompt and citation safeguards, but no automated faithfulness evaluation. Retrieval comparison and improvement claims also need a larger corpus before a winner or measurable gain can be claimed.
